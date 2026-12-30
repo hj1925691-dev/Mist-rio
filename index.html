@@ -1251,20 +1251,27 @@
       $("playerRolePill").className = "pill " + (isKiller ? "killer" : "innocent");
 
       const summon = room.summon;
-      const isTargeted = summon && (!summon.targetIds?.length || summon.targetIds.includes(state.myId));
-      $("playerSummonBanner").classList.toggle("hidden", !isTargeted);
-      if (isTargeted) {
-        $("playerSummonTag").textContent = summon.label;
-        $("playerSummonText").textContent = summon.text;
-      }
+const isTargeted = summon && (!summon.targetIds?.length || summon.targetIds.includes(state.myId));
+$("playerSummonBanner").classList.toggle("hidden", !isTargeted);
+if (isTargeted) {
+  $("playerSummonTag").textContent = summon.label;
+  $("playerSummonText").textContent = summon.text;
+}
 
-      $("playerDossier").innerHTML = `
-        <div class="dossier-item"><div class="lbl">Onde estava & hora</div>${d.location} • por volta das <strong>${d.exactTime}</strong></div>
-        <div class="dossier-item"><div class="lbl">Por que estava ali</div>Você ${d.whyThere}.</div>
-        <div class="dossier-item"><div class="lbl">Relação anterior</div>${d.relation}</div>
-        <div class="dossier-item"><div class="lbl">Acontecimento / Segredo</div>Você ${d.eventSecret}.</div>
-        <div class="dossier-item"><div class="lbl">Ponto de pressão</div>${d.contradiction}</div>
-      `;
+const locationText = d.location || d.alibi || "Local não informado";
+const timeText = d.exactTime || "Horário não informado";
+const whyText = d.whyThere || "estava por perto sem justificativa clara";
+const relationText = d.relation || "Relação anterior não detalhada";
+const secretText = d.eventSecret || d.secret || "nenhum detalhe extra registrado";
+const pressureText = d.contradiction || "Compare seu horário com o dos outros suspeitos.";
+
+$("playerDossier").innerHTML = `
+  <div class="dossier-item"><div class="lbl">Onde estava & hora</div>${locationText} • por volta das <strong>${timeText}</strong></div>
+  <div class="dossier-item"><div class="lbl">Por que estava ali</div>Você ${whyText}.</div>
+  <div class="dossier-item"><div class="lbl">Relação anterior</div>${relationText}</div>
+  <div class="dossier-item"><div class="lbl">Acontecimento / Segredo</div>Você ${secretText}.</div>
+  <div class="dossier-item"><div class="lbl">Ponto de pressão</div>${pressureText}</div>
+`;
 
       const showAccomplice = isKiller && d.partners && d.partners.length > 0;
       $("accomplicePanel").classList.toggle("hidden", !showAccomplice);
