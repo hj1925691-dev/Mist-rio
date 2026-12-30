@@ -107,9 +107,9 @@
       <div class="row" style="justify-content:space-between;">
         <div>
           <h1>Mistério em Família v2</h1>
-          <div class="muted">Multiplayer com Narrador • 4 Temas • 1 ou 2 Assassinos • Nomes Reais</div>
+          <div class="muted">Multiplayer com Narrador • 10 Temas • 1 ou 2 Assassinos • Nomes Reais</div>
         </div>
-        <span id="connStatus" class="pill">Pronto</span>
+        <span id="connStatus" class="pill">Conectando...</span>
       </div>
     </div>
 
@@ -184,6 +184,7 @@
           <div class="row">
             <button id="btnPrevStage" class="secondary">Etapa Anterior</button>
             <button id="btnNextStage">Avançar Etapa</button>
+            <button id="btnHostLeave" class="danger">Encerrar</button>
           </div>
         </div>
       </div>
@@ -206,7 +207,7 @@
       </div>
 
       <div class="card">
-        <h3>Papéis e Segredos dos Jogadores</h3>
+        <h3>Papéis, Segredos e Votos</h3>
         <div id="hostPlayersTable" class="grid-2"></div>
       </div>
     </div>
@@ -219,7 +220,10 @@
             <h2 id="playerNameTitle"></h2>
             <div class="muted">Etapa atual: <strong id="playerStageLabel"></strong> • Sala <span id="playerRoomCode"></span></div>
           </div>
-          <span id="playerRolePill" class="pill"></span>
+          <div class="row">
+            <span id="playerRolePill" class="pill"></span>
+            <button id="btnPlayerLeave" class="secondary">Sair</button>
+          </div>
         </div>
       </div>
 
@@ -244,6 +248,51 @@
       </div>
     </div>
   </div>
+
+  <!-- Firebase Realtime Database (SDK Modular via CDN) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, get, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDIhBZsJnoaCmX9SUkp0JBs6zJLXJaeGBs",
+      authDomain: "misteriofamilia-57ada.firebaseapp.com",
+      databaseURL: "https://misteriofamilia-57ada-default-rtdb.firebaseio.com",
+      projectId: "misteriofamilia-57ada",
+      storageBucket: "misteriofamilia-57ada.firebasestorage.app",
+      messagingSenderId: "940388330472",
+      appId: "1:940388330472:web:e77327f0ab030e29fd525d",
+      measurementId: "G-3VHW6BDWHH"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    window.cloudSaveRoom = async (room) => {
+      const code = String(room.code || "").trim().toUpperCase();
+      if (!code) return;
+      await set(ref(db, `rooms/${code}`), { ...room, updatedAt: Date.now() });
+    };
+
+    window.cloudLoadRoom = async (code) => {
+      const clean = String(code || "").trim().toUpperCase();
+      if (!clean) return null;
+      const snap = await get(ref(db, `rooms/${clean}`));
+      return snap.exists() ? snap.val() : null;
+    };
+
+    window.cloudWatchRoom = (code, cb) => {
+      const clean = String(code || "").trim().toUpperCase();
+      if (!clean) return () => {};
+      const roomRef = ref(db, `rooms/${clean}`);
+      return onValue(roomRef, (snap) => {
+        if (snap.exists()) cb(snap.val());
+      });
+    };
+
+    const badge = document.getElementById("connStatus");
+    if (badge) badge.textContent = "Online (Firebase)";
+  </script>
 
   <script>
     const THEMES = {
@@ -350,58 +399,20 @@
     ];
 
     const state = {
-      role: null, // 'host' | 'player'
+      role: null,
       myId: "u_" + Math.random().toString(36).slice(2, 8),
       myName: "",
       roomCode: "",
-      channel: null,
+      unwatch: null,
       room: null
     };
 
     const $ = (id) => document.getElementById(id);
 
     function initThemes() {
-      const sel = $("themeSelect");
-      sel.innerHTML = Object.entries(THEMES)
+      $("themeSelect").innerHTML = Object.entries(THEMES)
         .map(([k, v]) => `<option value="${k}">${v.name}</option>`)
         .join("");
-    }
-
-    function storageKey(code) {
-      return "misterio_v2_room_" + code;
-    }
-
-    function loadRoom(code) {
-      try {
-        const raw = localStorage.getItem(storageKey(code));
-        return raw ? JSON.parse(raw) : null;
-      } catch { return null; }
-    }
-
-    function saveRoom(room) {
-      localStorage.setItem(storageKey(room.code), JSON.stringify(room));
-      if (state.channel) {
-        state.channel.postMessage({ type: "ROOM_SYNC", room });
-      }
-      state.room = room;
-      render();
-    }
-
-    function connectChannel(code) {
-      if (state.channel) state.channel.close();
-      state.channel = new BroadcastChannel("misterio_v2_" + code);
-      state.channel.onmessage = (ev) => {
-        if (ev.data?.type === "ROOM_SYNC" && ev.data.room?.code === code) {
-          state.room = ev.data.room;
-          render();
-        }
-      };
-      window.addEventListener("storage", (ev) => {
-        if (ev.key === storageKey(code) && ev.newValue) {
-          state.room = JSON.parse(ev.newValue);
-          render();
-        }
-      });
     }
 
     function pickRandom(arr) {
@@ -417,7 +428,28 @@
       return copy;
     }
 
-    function createRoom() {
+    async function saveRoom(room) {
+      state.room = room;
+      render();
+      try {
+        if (window.cloudSaveRoom) await window.cloudSaveRoom(room);
+      } catch (err) {
+        console.error(err);
+        alert("Erro ao salvar no Firebase: verifique as Regras do Realtime Database.");
+      }
+    }
+
+    function watchRoom(code) {
+      if (state.unwatch) state.unwatch();
+      if (window.cloudWatchRoom) {
+        state.unwatch = window.cloudWatchRoom(code, (room) => {
+          state.room = room;
+          render();
+        });
+      }
+    }
+
+    async function createRoom() {
       const hostName = ($("hostName").value || "Narrador").trim();
       const code = Math.random().toString(36).substring(2, 7).toUpperCase();
       const room = {
@@ -426,7 +458,7 @@
         hostName,
         themeKey: "blackwood",
         killerCount: 1,
-        status: "lobby", // 'lobby' | 'playing'
+        status: "lobby",
         stageIndex: 0,
         players: [],
         caseData: null,
@@ -435,37 +467,49 @@
       state.role = "host";
       state.myName = hostName;
       state.roomCode = code;
-      connectChannel(code);
-      saveRoom(room);
+      await saveRoom(room);
+      watchRoom(code);
     }
 
-    function joinRoom() {
+    async function joinRoom() {
       const name = ($("joinName").value || "").trim();
       const code = ($("joinCode").value || "").trim().toUpperCase();
       if (!name || !code) return alert("Preencha seu nome e o código da sala.");
-      const room = loadRoom(code);
-      if (!room) return alert("Sala não encontrada neste navegador/aba. Crie uma sala primeiro.");
+      const room = window.cloudLoadRoom ? await window.cloudLoadRoom(code) : null;
+      if (!room) return alert("Sala não encontrada. Confira o código com o Narrador.");
+      room.players = room.players || [];
       const existing = room.players.find(p => p.id === state.myId || p.name.toLowerCase() === name.toLowerCase());
       if (!existing) {
         room.players.push({ id: state.myId, name });
       } else {
         existing.name = name;
+        state.myId = existing.id;
       }
       state.role = "player";
       state.myName = name;
       state.roomCode = code;
-      connectChannel(code);
-      saveRoom(room);
+      await saveRoom(room);
+      watchRoom(code);
+    }
+
+    function leaveRoom() {
+      if (state.unwatch) state.unwatch();
+      state.unwatch = null;
+      state.role = null;
+      state.roomCode = "";
+      state.room = null;
+      render();
     }
 
     function startGame() {
       const room = state.room;
       if (!room || state.role !== "host") return;
-      if (room.players.length < 3) return alert("Adicione pelo menos 3 jogadores.");
+      const players = room.players || [];
+      if (players.length < 3) return alert("Adicione pelo menos 3 jogadores.");
 
       const theme = THEMES[room.themeKey] || THEMES.blackwood;
-      const killerCount = Math.min(Number(room.killerCount) || 1, Math.max(1, room.players.length - 1));
-      const shuffledPlayers = shuffle(room.players);
+      const killerCount = Math.min(Number(room.killerCount) || 1, Math.max(1, players.length - 1));
+      const shuffledPlayers = shuffle(players);
       const killerIds = new Set(shuffledPlayers.slice(0, killerCount).map(p => p.id));
 
       const weapon = pickRandom(theme.weapons);
@@ -474,9 +518,9 @@
       const alibisPool = shuffle(ALIBIS);
 
       const dossiers = {};
-      room.players.forEach((p, idx) => {
+      players.forEach((p, idx) => {
         const isKiller = killerIds.has(p.id);
-        const partners = room.players
+        const partners = players
           .filter(other => killerIds.has(other.id) && other.id !== p.id)
           .map(other => other.name);
 
@@ -490,7 +534,7 @@
             1: [
               isKiller
                 ? `Atenção: a arma usada foi "${weapon}". Não deixe ninguém ligar isso ao seu álibi.`
-                : `Você notou que ${room.players[(idx + 1) % room.players.length].name} parecia tenso(a) perto da cena.`
+                : `Você notou que ${players[(idx + 1) % players.length].name} parecia tenso(a) perto da cena.`
             ],
             2: [
               isKiller
@@ -512,7 +556,7 @@
 
     function buildHostScript(room) {
       const { theme, weapon, motive, killerIds } = room.caseData;
-      const killers = room.players.filter(p => killerIds.includes(p.id)).map(p => p.name);
+      const killers = (room.players || []).filter(p => killerIds.includes(p.id)).map(p => p.name);
       const stage = room.stageIndex;
 
       if (stage === 0) {
@@ -522,3 +566,156 @@
         return `A perícia inicial indica que ${theme.victim} foi atingido(a) por: ${weapon}. Peça para cada jogador comentar brevemente onde diz que estava.`;
       }
       if (stage === 2) {
+        return `As evidências apontam para o motivo: "${motive}". Agora as histórias não batem! Abram um debate livre de 3 minutos para confrontar álibis.`;
+      }
+      if (stage === 3) {
+        return `O tempo acabou! Cada jogador deve votar secretamente pelo celular em quem acredita ser o culpado principal.`;
+      }
+      return `Fim de jogo! A verdade veio à tona: o(s) culpado(s) era(m) **${killers.join(" e ")}**, usando **${weapon}** por conta de **${motive}**.`;
+    }
+
+    function buildHostQuestions(room) {
+      const { theme, motive } = room.caseData;
+      return [
+        `Alguém pode confirmar o álibi de quem esteve perto de ${theme.victim}?`,
+        `Quem teria mais a perder com: "${motive}"?`,
+        "Houve alguma mudança na história de alguém entre o Ato I e agora?",
+        "Se você tivesse que apontar um único suspeito agora, quem seria e por quê?"
+      ];
+    }
+
+    function render() {
+      const room = state.room;
+      $("screenHome").classList.toggle("hidden", !!room);
+      $("screenLobby").classList.toggle("hidden", !room || room.status !== "lobby");
+      $("screenHost").classList.toggle("hidden", !room || room.status !== "playing" || state.role !== "host");
+      $("screenPlayer").classList.toggle("hidden", !room || room.status !== "playing" || state.role !== "player");
+
+      if (!room) return;
+      const players = room.players || [];
+
+      if (room.status === "lobby") {
+        $("lobbyCode").textContent = room.code;
+        $("lobbyRoleNote").textContent = state.role === "host"
+          ? `Você é o Narrador (${room.hostName}). Compartilhe o código acima com a família.`
+          : `Você entrou como ${state.myName}.`;
+        $("hostSettings").classList.toggle("hidden", state.role !== "host");
+        $("btnStart").classList.toggle("hidden", state.role !== "host");
+        $("waitNote").classList.toggle("hidden", state.role === "host" && players.length >= 3);
+        if (state.role === "host") {
+          $("themeSelect").value = room.themeKey || "blackwood";
+          $("killerCountSelect").value = String(room.killerCount || 1);
+        }
+        $("playerCount").textContent = players.length;
+        $("playerList").innerHTML = players.map(p => `<div class="player-chip">${p.name}</div>`).join("");
+        return;
+      }
+
+      if (state.role === "host") {
+        $("hostThemeTitle").textContent = room.caseData.theme.name;
+        $("hostStageLabel").textContent = STAGES[room.stageIndex];
+        $("hostRoomCode").textContent = room.code;
+        $("hostScript").textContent = buildHostScript(room);
+
+        const killers = players.filter(p => room.caseData.killerIds.includes(p.id)).map(p => p.name);
+        $("hostTruth").innerHTML = `
+          <p><strong>Vítima:</strong> ${room.caseData.theme.victim}</p>
+          <p><strong>Assassino(s):</strong> ${killers.join(", ")}</p>
+          <p><strong>Arma:</strong> ${room.caseData.weapon}</p>
+          <p><strong>Motivo:</strong> ${room.caseData.motive}</p>
+        `;
+        $("hostQuestions").innerHTML = buildHostQuestions(room).map(q => `<li>${q}</li>`).join("");
+
+        const votes = room.votes || {};
+        $("hostPlayersTable").innerHTML = players.map(p => {
+          const d = room.caseData.dossiers[p.id];
+          const isKiller = d.role === "ASSASSINO";
+          const votedId = votes[p.id];
+          const votedName = players.find(x => x.id === votedId)?.name || "—";
+          return `
+            <div class="card" style="margin:0;background:var(--panel-2);">
+              <div class="row" style="justify-content:space-between;">
+                <strong>${p.name}</strong>
+                <span class="pill ${isKiller ? "killer" : "innocent"}">${d.role}</span>
+              </div>
+              <div class="muted" style="margin-top:6px;"><strong>Álibi:</strong> ${d.alibi}</div>
+              <div class="muted" style="margin-top:4px;"><strong>Segredo:</strong> ${d.secret}</div>
+              <div class="muted" style="margin-top:6px;"><strong>Voto:</strong> ${votedName}</div>
+            </div>
+          `;
+        }).join("");
+        return;
+      }
+
+      const d = room.caseData.dossiers[state.myId];
+      if (!d) return;
+      const isKiller = d.role === "ASSASSINO";
+      $("playerNameTitle").textContent = state.myName;
+      $("playerStageLabel").textContent = STAGES[room.stageIndex];
+      $("playerRoomCode").textContent = room.code;
+      $("playerRolePill").textContent = d.role;
+      $("playerRolePill").className = "pill " + (isKiller ? "killer" : "innocent");
+
+      $("playerDossier").innerHTML = `
+        <p><strong>Seu Álibi:</strong> Você ${d.alibi}.</p>
+        <p><strong>Seu Segredo:</strong> Você ${d.secret}.</p>
+        ${isKiller && d.partners?.length ? `<p><strong>Cúmplice:</strong> ${d.partners.join(", ")}</p>` : ""}
+      `;
+
+      const clues = [];
+      for (let i = 0; i <= room.stageIndex; i++) {
+        (d.clues[i] || []).forEach(c => clues.push(c));
+      }
+      $("playerClues").innerHTML = clues.map(c => `<li>${c}</li>`).join("");
+
+      $("voteCard").classList.toggle("hidden", room.stageIndex !== 3);
+      if (room.stageIndex === 3) {
+        const others = players.filter(p => p.id !== state.myId);
+        $("voteSelect").innerHTML = others.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
+        const myVote = (room.votes || {})[state.myId];
+        $("voteStatus").textContent = myVote
+          ? `Voto registrado em: ${players.find(p => p.id === myVote)?.name || "—"}`
+          : "Você ainda não votou.";
+      }
+    }
+
+    initThemes();
+    $("btnCreate").onclick = createRoom;
+    $("btnJoin").onclick = joinRoom;
+    $("btnLeave").onclick = leaveRoom;
+    $("btnHostLeave").onclick = leaveRoom;
+    $("btnPlayerLeave").onclick = leaveRoom;
+    $("btnStart").onclick = startGame;
+    $("themeSelect").onchange = (e) => {
+      if (state.room && state.role === "host") {
+        state.room.themeKey = e.target.value;
+        saveRoom(state.room);
+      }
+    };
+    $("killerCountSelect").onchange = (e) => {
+      if (state.room && state.role === "host") {
+        state.room.killerCount = Number(e.target.value);
+        saveRoom(state.room);
+      }
+    };
+    $("btnPrevStage").onclick = () => {
+      if (state.room && state.room.stageIndex > 0) {
+        state.room.stageIndex--;
+        saveRoom(state.room);
+      }
+    };
+    $("btnNextStage").onclick = () => {
+      if (state.room && state.room.stageIndex < STAGES.length - 1) {
+        state.room.stageIndex++;
+        saveRoom(state.room);
+      }
+    };
+    $("btnVote").onclick = () => {
+      if (!state.room) return;
+      state.room.votes = state.room.votes || {};
+      state.room.votes[state.myId] = $("voteSelect").value;
+      saveRoom(state.room);
+    };
+  </script>
+</body>
+</html>
