@@ -26,7 +26,7 @@
       min-height: 100vh;
       padding: 16px;
     }
-    .wrap { max-width: 960px; margin: 0 auto; }
+    .wrap { max-width: 1000px; margin: 0 auto; }
     h1, h2, h3 { margin: 0 0 10px; }
     .muted { color: var(--muted); font-size: 0.92rem; }
     .card {
@@ -47,8 +47,8 @@
       background: var(--panel-2);
       color: var(--text);
     }
-    input, select { flex: 1; min-width: 160px; }
-    textarea { width: 100%; min-height: 110px; resize: vertical; line-height: 1.45; }
+    input, select { flex: 1; min-width: 150px; }
+    textarea { width: 100%; min-height: 105px; resize: vertical; line-height: 1.45; }
     button {
       cursor: pointer;
       background: var(--accent);
@@ -61,6 +61,7 @@
     button:active { transform: scale(0.98); }
     button.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); font-weight: 600; }
     button.danger { background: var(--danger); color: #fff; }
+    button.ok { background: var(--ok); color: #fff; }
     .code-badge {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 1.25rem;
@@ -107,6 +108,21 @@
       white-space: pre-line;
       line-height: 1.5;
     }
+    .summon-banner {
+      background: linear-gradient(135deg, rgba(212,168,83,0.18), rgba(217,83,79,0.14));
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .discovery-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+    .discovery-item.locked { opacity: 0.65; border-style: dashed; }
     .dossier-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -134,7 +150,7 @@
       margin-top: 12px;
     }
     .chat-log {
-      max-height: 190px;
+      max-height: 180px;
       overflow-y: auto;
       background: #0d1017;
       border: 1px solid var(--border);
@@ -147,6 +163,14 @@
     }
     .chat-msg { font-size: 0.9rem; line-height: 1.35; }
     .chat-msg strong { color: #ff9b98; }
+    .spoken-tag {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(62,166,107,0.18);
+      color: #8ee0b0;
+      border: 1px solid var(--ok);
+    }
     ul { margin: 6px 0 0 18px; padding: 0; }
     li { margin-bottom: 6px; }
     .hidden { display: none; }
@@ -165,7 +189,7 @@
       <div class="row" style="justify-content:space-between;">
         <div>
           <h1>Mistério em Família v2</h1>
-          <div class="muted">Multiplayer com Narrador • 10 Temas • 1 ou 2 Assassinos • Nomes Reais</div>
+          <div class="muted">Multiplayer com Narrador • 10 Temas • 1 ou 2 Assassinos • Intimações & Contradições</div>
         </div>
         <span id="connStatus" class="pill">Conectando...</span>
       </div>
@@ -177,7 +201,7 @@
       <div class="grid-2" style="margin-top:10px;">
         <div class="card" style="margin:0;background:var(--panel-2);">
           <h3>Criar Sala (Narrador)</h3>
-          <p class="muted">Você conduz a história, vê a verdade completa e não entra como suspeito.</p>
+          <p class="muted">Você comanda o ritmo, intima suspeitos, libera descobertas e conduz a revelação.</p>
           <div class="row">
             <input id="hostName" placeholder="Seu nome (Narrador)" value="Narrador" />
             <button id="btnCreate">Criar Sala</button>
@@ -188,7 +212,7 @@
           <p class="muted">Seu nome digitado aqui será o nome do seu personagem na partida.</p>
           <div class="row" style="margin-bottom:8px;">
             <input id="joinName" placeholder="Seu nome" />
-            <input id="joinCode" placeholder="Código (ex: BLK42)" maxlength="6" style="text-transform:uppercase;" />
+            <input id="joinCode" placeholder="Código (ex: 38B2Y)" maxlength="6" style="text-transform:uppercase;" />
           </div>
           <button id="btnJoin" class="secondary" style="width:100%;">Entrar na Partida</button>
         </div>
@@ -202,7 +226,11 @@
           <h2>Sala <span id="lobbyCode" class="code-badge"></span></h2>
           <div id="lobbyRoleNote" class="muted"></div>
         </div>
-        <button id="btnLeave" class="secondary">Sair</button>
+        <div class="row">
+          <button id="btnCopyCode" class="secondary">Copiar Código</button>
+          <button id="btnCopyLink" class="secondary">Copiar Link</button>
+          <button id="btnLeave" class="secondary">Sair</button>
+        </div>
       </div>
 
       <div id="hostSettings" class="hidden" style="margin-top:14px;">
@@ -247,6 +275,7 @@
         </div>
       </div>
 
+      <!-- CRONÔMETRO -->
       <div class="card">
         <div class="row" style="justify-content:space-between;">
           <div class="row">
@@ -262,25 +291,66 @@
         </div>
       </div>
 
+      <!-- CONTROLE DE PALCO: INTIMAÇÕES & ACAREAÇÃO -->
       <div class="card">
-        <h3>Roteiro de Narração (Fale em Voz Alta)</h3>
-        <div id="hostScript" class="script-box"></div>
+        <h3>Comando de Palco — Intimar Jogadores</h3>
+        <div class="row" style="margin-bottom:10px;">
+          <select id="summonMode">
+            <option value="intro">Apresentação & vínculo</option>
+            <option value="alibi">Onde estava, hora e motivo</option>
+            <option value="confront">Confronto de descoberta</option>
+            <option value="faceoff">Acareação (2 suspeitos)</option>
+          </select>
+          <select id="summonTargetA"></select>
+          <select id="summonTargetB" class="hidden"></select>
+          <button id="btnSendSummon">Intimar Agora</button>
+          <button id="btnClearSummon" class="secondary">Limpar Chamada</button>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <button class="secondary" onclick="quickSummon('intro')">Rodada: Apresentações</button>
+          <button class="secondary" onclick="quickSummon('alibi')">Rodada: Local & Hora</button>
+          <button class="secondary" onclick="quickSummon('confront')">Rodada: Confronto</button>
+        </div>
+        <div id="hostActiveSummon" class="muted">Nenhuma intimação ativa no momento.</div>
       </div>
 
+      <!-- ROTEIRO E REVELAÇÃO EM 4 TEMPOS -->
+      <div class="grid-2">
+        <div class="card">
+          <h3>Roteiro de Narração</h3>
+          <div id="hostScript" class="script-box"></div>
+          <div id="revealControls" class="hidden" style="margin-top:12px;">
+            <div class="muted" style="margin-bottom:6px;">Revelação progressiva no final:</div>
+            <div class="row">
+              <button id="btnRevStep1" class="secondary">1. Descoberta</button>
+              <button id="btnRevStep2" class="secondary">2. Arma/Motivo</button>
+              <button id="btnRevStep3" class="secondary">3. Culpado(s)</button>
+              <button id="btnRevStep4" class="ok">4. Votos</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Descobertas da Cena (Liberar para Todos)</h3>
+          <div id="hostDiscoveries"></div>
+        </div>
+      </div>
+
+      <!-- VERDADE E CONTRADIÇÕES CRUZADAS -->
       <div class="grid-2">
         <div class="card">
           <h3>Verdade Absoluta do Caso</h3>
           <div id="hostTruth"></div>
         </div>
         <div class="card">
-          <h3>Perguntas e Provocações (Opcional)</h3>
-          <div class="muted" style="margin-bottom:8px;">Use apenas se quiser pressionar alguém ou semear dúvida.</div>
-          <ul id="hostQuestions"></ul>
+          <h3>Contradições Cruzadas (Gabarito do Narrador)</h3>
+          <ul id="hostContradictions"></ul>
         </div>
       </div>
 
+      <!-- JOGADORES, "JÁ FALOU" E VOTOS -->
       <div class="card">
-        <h3>Papéis, Dossiês e Votos</h3>
+        <h3>Suspeitos, Dossiês, Fala e Votos</h3>
         <div id="hostPlayersTable" class="grid-2"></div>
       </div>
     </div>
@@ -301,6 +371,14 @@
         </div>
       </div>
 
+      <div id="playerSummonBanner" class="summon-banner hidden">
+        <div class="row" style="justify-content:space-between;">
+          <span class="pill" style="border-color:var(--accent);color:var(--accent);">INTIMAÇÃO DO NARRADOR</span>
+          <span id="playerSummonTag" class="muted"></span>
+        </div>
+        <div id="playerSummonText" style="margin-top:8px;font-size:1.03rem;line-height:1.45;"></div>
+      </div>
+
       <div class="card">
         <h3>Seu Dossiê Completo do Personagem</h3>
         <div id="playerDossier" class="dossier-grid"></div>
@@ -309,7 +387,8 @@
             <span class="pill killer">CANAL SECRETO DOS CÚMPLICES</span>
             <span id="accomplicePartnerName" class="muted"></span>
           </div>
-          <p id="accomplicePlan" style="margin:8px 0 10px;line-height:1.45;"></p>
+          <p id="accomplicePlan" style="margin:8px 0 6px;line-height:1.45;"></p>
+          <p id="accompliceDivergence" class="muted" style="margin:0 0 10px;"></p>
           <div id="accompliceChatLog" class="chat-log"></div>
           <div class="row">
             <input id="accompliceInput" placeholder="Combine um álibi ou alerta rápido..." />
@@ -319,7 +398,12 @@
       </div>
 
       <div class="card">
-        <h3>Pistas Desbloqueadas na Etapa</h3>
+        <h3>Descobertas Liberadas pelo Narrador</h3>
+        <div id="playerDiscoveries"></div>
+      </div>
+
+      <div class="card">
+        <h3>Pistas Pessoais na Etapa</h3>
         <ul id="playerClues"></ul>
       </div>
 
@@ -328,7 +412,7 @@
           <h3 style="margin:0;">Suas Anotações Privadas</h3>
           <span id="notesSavedHint" class="muted">Salvo apenas neste celular</span>
         </div>
-        <textarea id="playerNotes" placeholder="Anote suspeitas, horários, relações e contradições... (ninguém mais vê isso)" style="margin-top:8px;"></textarea>
+        <textarea id="playerNotes" placeholder="Anote horários, acareações, quem mentiu e quem combinou história..." style="margin-top:8px;"></textarea>
       </div>
 
       <div id="voteCard" class="card hidden">
@@ -396,6 +480,7 @@
       blackwood: {
         name: "Mansão Blackwood",
         victim: "Arthur Blackwood",
+        victimSecret: "havia alterado o testamento na véspera para exigir auditoria nas contas da família.",
         timeWindow: "entre 23h45 e 00h10",
         locations: ["Biblioteca dos fundos", "Jardim de inverno", "Copa da cozinha", "Escadaria do mezanino", "Adega de vinhos", "Varanda coberta"],
         weapons: ["Chá de Ervas com Acônito", "Castiçal de Bronze", "Tesoura de Poda"],
@@ -405,6 +490,7 @@
       expresso: {
         name: "Expresso da Meia-Noite",
         victim: "Dra. Helena Vasconcelos",
+        victimSecret: "carregava a cópia original de um laudo que incriminava dois passageiros.",
         timeWindow: "entre 00h20 e 00h45",
         locations: ["Cabine 4B", "Passarela entre vagões", "Bar do maquinista", "Toilette do vagão-leito", "Compartimento de bagagens", "Janela panorâmica"],
         weapons: ["Injeção de Sedativo", "Abre-Cartas de Prata", "Lenço de Seda"],
@@ -414,6 +500,7 @@
       museu: {
         name: "Gala no Museu Imperial",
         victim: "Curador Henrique Prado",
+        victimSecret: "havia descoberto que uma peça do acervo era réplica e ia denunciar o leilão.",
         timeWindow: "entre 22h50 e 23h15",
         locations: ["Sala de esculturas", "Corredor de segurança", "Terraço do café", "Arquivo fotográfico", "Hall da bilheteria", "Sala de restauro"],
         weapons: ["Estilete de Restauração", "Taça Envenenada", "Cabo de Microfone"],
@@ -423,6 +510,7 @@
       iate: {
         name: "Iate Solaris",
         victim: "Marcos Tavares",
+        victimSecret: "guardava o extrato da conta offshore que provava o desvio do seguro.",
         timeWindow: "entre 03h10 e 03h40",
         locations: ["Casa de máquinas", "Cabine do capitão", "Ponte de comando", "Área da churrasqueira", "Despensa seca", "Plataforma de popa"],
         weapons: ["Sinalizador Modificado", "Garrafa de Rum Adulterada", "Gancho de Ancoragem"],
@@ -432,6 +520,7 @@
       polar: {
         name: "Estação Polar Aurora",
         victim: "Prof. Eduardo Nogueira",
+        victimSecret: "tinha bloqueado o acesso ao satélite para impedir o envio de dados falsos.",
         timeWindow: "entre 01h30 e 02h00",
         locations: ["Módulo de geradores", "Refeitório da equipe", "Estufa de amostras", "Corredor de despressurização", "Sala de rádio", "Beliche do setor norte"],
         weapons: ["Ferramenta de Gelo", "Válvula de Oxigênio Sabotada", "Composto Químico no Café"],
@@ -441,6 +530,7 @@
       teatro: {
         name: "Bastidores do Teatro Municipal",
         victim: "Diretor Otávio Ribeiro",
+        victimSecret: "havia trocado o elenco do segundo ato sem avisar os patrocinadores.",
         timeWindow: "entre 22h15 e 22h40",
         locations: ["Urdidura do palco", "Sala de figurino", "Cabine de som", "Escada de incêndio", "Camarim principal", "Coxias da esquerda"],
         weapons: ["Peso de Cortina de Ferro", "Agulha de Figurino com Veneno", "Cordão de Iluminação"],
@@ -450,6 +540,7 @@
       vinicola: {
         name: "Vinícola Monte Claro",
         victim: "Dona Beatriz Lacerda",
+        victimSecret: "tinha assinado uma procuração condicionada à entrega do livro-caixa.",
         timeWindow: "entre 21h40 e 22h05",
         locations: ["Galpão de barris", "Mirante dos parreirais", "Sala de degustação", "Escritório da fazenda", "Cozinha externa", "Porão antigo"],
         weapons: ["Rolha/Saca-rolhas de Aço", "Garrafa Reserva Adulterada", "Barra de Barril de Carvalho"],
@@ -459,6 +550,7 @@
       clinica: {
         name: "Clínica Santa Clara",
         victim: "Dr. Ricardo Almeida",
+        victimSecret: "havia separado o prontuário original para entregar ao conselho de ética.",
         timeWindow: "entre 01h55 e 02h20",
         locations: ["Posto de enfermagem", "Farmácia interna", "Sala de repouso", "Elevador de serviço", "Recepção do 3º andar", "Copa noturna"],
         weapons: ["Seringa de Anestésico", "Bisturi Descartável", "Frasco de Solução Trocado"],
@@ -468,6 +560,7 @@
       hotel: {
         name: "Hotel Grand Mirante",
         victim: "Socialite Camila Ferraz",
+        victimSecret: "havia devolvido o cofre vazio e culparia o primeiro convidado a deixar a suíte.",
         timeWindow: "entre 00h00 e 00h25",
         locations: ["Suíte presidencial", "Bar da piscina", "Corredor de serviço", "Sala de eventos", "Elevador panorâmico", "Hall do concierge"],
         weapons: ["Taça de Champanhe Alterada", "Chave-Mestra Pesada", "Cinto de Cetim"],
@@ -477,6 +570,7 @@
       acampamento: {
         name: "Acampamento Rio Negro",
         victim: "Guia Lucas Mendonça",
+        victimSecret: "escondia o mapa da rota alternativa onde ocorreu o incidente antigo.",
         timeWindow: "entre 03h40 e 04h15",
         locations: ["Barraca de suprimentos", "Trilha do mirante", "Canoas atracadas", "Clareira da fogueira", "Abrigo de lona", "Borda do brejo"],
         weapons: ["Canivete de Sobrevivência", "Corda de Rapel Rompida", "Cantil com Água Contaminada"],
@@ -503,19 +597,19 @@
     ];
 
     const WHY_THERE = [
-      "disse que foi buscar um carregador/documento esquecido antes de ir embora",
+      "disse que foi buscar um documento esquecido antes de ir embora",
       "afirmou que precisava de silêncio para atender uma ligação urgente",
       "alegou que tentava resolver um problema de energia ou acesso no setor",
       "disse que foi checar se alguém havia deixado uma porta destrancada",
       "afirmou que estava evitando um encontro constrangedor no salão principal",
-      "alegou que foi pegar gelo, água ou um remédio para passar mal"
+      "alegou que foi pegar água ou um remédio por mal-estar"
     ];
 
     const EVENTS_SECRETS = [
       "viu um envelope lacrado mudando de mão, mas escondeu o fato para não se comprometer",
       "ouviu uma discussão abafada sobre dinheiro e apagou o registro de chamada depois",
       "retirou um objeto pequeno do chão antes da chegada de todos e guardou no bolso",
-      "chegou atrasado(a) ao encontro anterior e inventou uma desculpa de trânsito/falha",
+      "chegou atrasado(a) ao encontro anterior e inventou uma desculpa de falha/atraso",
       "recebeu um aviso anônimo horas antes pedindo para não contrariar a vítima",
       "encontrou um copo/ferramenta fora do lugar e limpou as marcas por impulso"
     ];
@@ -533,6 +627,11 @@
       "Plano Silêncio: não defendam um ao outro cedo demais; só entrem em acordo se a votação virar para cima de um dos dois."
     ];
 
+    const DIVERGENCES = [
+      "Divergência interna: você acha que a vítima já estava desacordada; seu cúmplice acha que foi golpe direto.",
+      "Divergência interna: você lembra de ter visto a luz apagada; seu cúmplice jura que a luz de emergência ficou acesa."
+    ];
+
     const state = {
       role: null,
       myId: "u_" + Math.random().toString(36).slice(2, 8),
@@ -544,6 +643,15 @@
     };
 
     const $ = (id) => document.getElementById(id);
+
+    // --- URL ?room=CODIGO ---
+    function prefillFromQuery() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const code = (params.get("room") || "").trim().toUpperCase();
+        if (code && $("joinCode")) $("joinCode").value = code;
+      } catch {}
+    }
 
     // --- Sessão / Reconexão ---
     function saveSession() {
@@ -640,7 +748,6 @@
       if (toggleBtn) {
         toggleBtn.textContent = timer?.running ? "Pausar" : "Retomar";
       }
-
       const playerEl = $("playerTimerDisplay");
       if (playerEl) {
         const show = rem > 0 || timer?.running;
@@ -657,11 +764,7 @@
 
     function setTimer(seconds) {
       if (!state.room || state.role !== "host") return;
-      state.room.timer = {
-        running: true,
-        endsAt: Date.now() + seconds * 1000,
-        remainingSec: seconds
-      };
+      state.room.timer = { running: true, endsAt: Date.now() + seconds * 1000, remainingSec: seconds };
       saveRoom(state.room);
     }
 
@@ -741,6 +844,9 @@
         caseData: null,
         votes: {},
         accompliceChat: [],
+        summon: null,
+        spokenIds: [],
+        revealStep: 0,
         timer: { running: false, endsAt: null, remainingSec: 0 }
       };
       state.role = "host";
@@ -783,6 +889,59 @@
       render();
     }
 
+    function buildDiscoveries(theme, weapon, motive, players, killerIds) {
+      const pA = players[0]?.name || "um convidado";
+      const pB = players[1]?.name || "outro convidado";
+      const locA = theme.locations[0];
+      const locB = theme.locations[1];
+      const killerNames = players.filter(p => killerIds.includes(p.id)).map(p => p.name);
+
+      return [
+        {
+          id: "d1",
+          phase: "Antes do crime",
+          title: "Registro de movimentação",
+          text: `Antes do incidente, houve acesso incomum em ${locA} e o segredo da vítima era que ${theme.victimSecret}`,
+          hook: `Intime quem disse ter passado por ${locA} e pergunte o que sabia sobre a vítima.`,
+          unlocked: false
+        },
+        {
+          id: "d2",
+          phase: "Na hora exata",
+          title: "Vestígio operacional",
+          text: `A perícia aponta o uso de ${weapon} durante a janela ${theme.timeWindow}, perto de ${locB}.`,
+          hook: `Faça uma acareação entre ${pA} e ${pB} sobre horários.`,
+          unlocked: false
+        },
+        {
+          id: "d3",
+          phase: "Depois do crime",
+          title: "Rastro de motivação",
+          text: `O rastro financeiro/pessoal converge para "${motive}". ${killerNames.length > 1 ? "Há indício de dois envolvidos agindo em sincronia." : "Apenas uma pessoa precisava agir sozinha."}`,
+          hook: "Pressione quem mudou de versão após este anúncio.",
+          unlocked: false
+        }
+      ];
+    }
+
+    function buildCrossContradictions(players, killerIds, dossiers) {
+      const list = [];
+      for (let i = 0; i < players.length; i++) {
+        const a = players[i];
+        const b = players[(i + 1) % players.length];
+        const dA = dossiers[a.id];
+        const dB = dossiers[b.id];
+        const aKiller = killerIds.includes(a.id);
+        const bKiller = killerIds.includes(b.id);
+        const verdict = (aKiller || bKiller)
+          ? `Contradição real: ${aKiller ? a.name : b.name} é culpado(a).`
+          : "Cortina de fumaça: ambos são inocentes (ruído/confusão).";
+        list.push(`${a.name} (${dA.location}, ${dA.exactTime}) × ${b.name} (${dB.location}, ${dB.exactTime}) — ${verdict}`);
+        if (list.length >= 3) break;
+      }
+      return list;
+    }
+
     function startGame() {
       const room = state.room;
       if (!room || state.role !== "host") return;
@@ -817,15 +976,11 @@
         const contradiction = contradictionsPool[idx % contradictionsPool.length];
         const exactTime = `${String((23 + (idx % 3)) % 24).padStart(2, "0")}:${String((idx * 7 + 5) % 60).padStart(2, "0")}`;
 
-        const accompliceRole = isKiller && partners.length > 0
-          ? (idx % 2 === 0 ? "Executor(a) — manteve contato perto da cena" : "Encobridor(a) — desviou atenção dos outros")
-          : null;
-
         dossiers[p.id] = {
           role: isKiller ? "ASSASSINO" : "INOCENTE",
           partners,
           accomplicePlan: isKiller && partners.length > 0 ? accomplicePlan : null,
-          accompliceRole,
+          accompliceDivergence: isKiller && partners.length > 0 ? DIVERGENCES[idx % DIVERGENCES.length] : null,
           location,
           exactTime,
           whyThere,
@@ -833,35 +988,114 @@
           eventSecret,
           contradiction,
           clues: {
-            0: [
-              `Janela crítica do caso: ${theme.timeWindow}. Revise seu horário antes de falar.`,
-              isKiller && partners.length > 0
-                ? `Modo 2 Assassinos ativo: seu cúmplice é ${partners.join(", ")}. Use o canal secreto com cautela.`
-                : "Observe quem evita citar a hora exata em que mudou de setor."
-            ],
+            0: [`Janela crítica: ${theme.timeWindow}. Defenda seu horário antes de ouvir os outros.`],
             1: [
               isKiller
-                ? `Atenção: a arma usada foi "${weapon}". Se alguém perguntar do local, ligue a suspeita a ${locationsPool[(idx + 2) % locationsPool.length]}.`
-                : `Você notou que ${players[(idx + 1) % players.length].name} parecia tenso(a) perto de ${locationsPool[(idx + 1) % locationsPool.length]}.`
+                ? `Cuidado: se o local ${location} for questionado, transfira o foco para ${locationsPool[(idx + 2) % locationsPool.length]}.`
+                : `Você notou que ${players[(idx + 1) % players.length].name} hesitou ao falar de ${locationsPool[(idx + 1) % locationsPool.length]}.`
             ],
             2: [
               isKiller
-                ? `Seu motivo envolve: ${motive.toLowerCase()}. Se pressionado sobre sua relação com ${theme.victim}, jogue dúvida sobre ${players[(idx + 2) % players.length].name}.`
-                : `Um detalhe aponta que o motivo envolve ${motive.toLowerCase()}, e a contradição de ${players[(idx + 1) % players.length].name} merece cobrança.`
+                ? `Mantenha o discurso firme sobre sua relação com ${theme.victim} e cobre ${players[(idx + 2) % players.length].name}.`
+                : `Cruze horários: alguém está tentando encaixar o motivo em ${players[(idx + 1) % players.length].name}.`
             ],
-            3: ["Hora da votação final. Cruze horários, motivos e quem mudou de versão."],
-            4: ["A investigação terminou. Acompanhe a revelação do Narrador."]
+            3: ["Hora da votação final. Compare contradições e descobertas liberadas."],
+            4: ["Acompanhe a revelação em 4 tempos do Narrador."]
           }
         };
       });
 
-      room.caseData = { theme, weapon, motive, killerIds: [...killerIds], dossiers, accomplicePlan };
+      const discoveries = buildDiscoveries(theme, weapon, motive, players, [...killerIds]);
+      const contradictions = buildCrossContradictions(players, [...killerIds], dossiers);
+
+      room.caseData = { theme, weapon, motive, killerIds: [...killerIds], dossiers, discoveries, contradictions };
       room.status = "playing";
       room.stageIndex = 0;
       room.votes = {};
       room.accompliceChat = [];
+      room.summon = null;
+      room.spokenIds = [];
+      room.revealStep = 0;
       room.timer = { running: false, endsAt: null, remainingSec: 0 };
       saveRoom(room);
+    }
+
+    function sendSummon(modeOverride) {
+      const room = state.room;
+      if (!room || state.role !== "host") return;
+      const mode = modeOverride || $("summonMode").value;
+      const players = room.players || [];
+      const idA = $("summonTargetA").value;
+      const idB = $("summonTargetB").value;
+      const pA = players.find(p => p.id === idA) || players[0];
+      const pB = players.find(p => p.id === idB) || players[1];
+
+      let label = "Intimação";
+      let text = "";
+      let targetIds = [];
+
+      if (mode === "intro") {
+        label = "Apresentação";
+        text = pA ? `${pA.name}, apresente-se e diga qual é a sua relação com ${room.caseData.theme.victim}.` : "Todos: apresentem-se.";
+        targetIds = pA ? [pA.id] : [];
+      } else if (mode === "alibi") {
+        label = "Local & Hora";
+        text = pA ? `${pA.name}, diga onde estava, que horas eram e por que foi até lá.` : "Todos: informem local e horário.";
+        targetIds = pA ? [pA.id] : [];
+      } else if (mode === "confront") {
+        label = "Confronto de Descoberta";
+        text = pA ? `${pA.name}, o Narrador quer sua resposta direta sobre a última descoberta da cena.` : "Confronto aberto.";
+        targetIds = pA ? [pA.id] : [];
+      } else if (mode === "faceoff") {
+        label = "Acareação";
+        text = `${pA?.name || "Suspeito A"} e ${pB?.name || "Suspeito B"}: vocês dois entram em choque. Respondam em sequência quem passou primeiro.`;
+        targetIds = [pA?.id, pB?.id].filter(Boolean);
+      }
+
+      room.summon = { mode, label, text, targetIds, at: Date.now() };
+      saveRoom(room);
+    }
+    window.quickSummon = (mode) => {
+      $("summonMode").value = mode;
+      sendSummon(mode);
+    };
+
+    function clearSummon() {
+      if (!state.room || state.role !== "host") return;
+      roomSummonClear(state.room);
+    }
+    function roomSummonClear(room) {
+      room.summon = null;
+      saveRoom(room);
+    }
+
+    function toggleDiscoveries(idx) {
+      const room = state.room;
+      if (!room || state.role !== "host") return;
+      const d = room.caseData?.discoveries?.[idx];
+      if (!d) return;
+      d.unlocked = !d.unlocked;
+      saveRoom(room);
+    }
+    window.toggleDiscoveries = toggleDiscoveries;
+
+    function toggleSpoken(playerId) {
+      const room = state.room;
+      if (!room || state.role !== "host") return;
+      room.spokenIds = room.spokenIds || [];
+      if (room.spokenIds.includes(playerId)) {
+        room.spokenIds = room.spokenIds.filter(id => id !== playerId);
+      } else {
+        room.spokenIds.push(playerId);
+      }
+      saveRoom(room);
+    }
+    window.toggleSpoken = toggleSpoken;
+
+    function setRevealStep(step) {
+      if (!state.room || state.role !== "host") return;
+      state.room.revealStep = step;
+      saveRoom(state.room);
     }
 
     function sendAccompliceMessage() {
@@ -871,45 +1105,41 @@
       if (!room || !text) return;
       const d = room.caseData?.dossiers?.[state.myId];
       if (d?.role !== "ASSASSINO") return;
-
       room.accompliceChat = room.accompliceChat || [];
-      room.accompliceChat.push({
-        sender: state.myName,
-        text,
-        at: Date.now()
-      });
+      room.accompliceChat.push({ sender: state.myName, text, at: Date.now() });
       input.value = "";
       saveRoom(room);
     }
 
     function buildHostScript(room) {
-      const { theme, weapon, motive, killerIds } = room.caseData;
+      const { theme, weapon, motive, killerIds, discoveries } = room.caseData;
       const killers = (room.players || []).filter(p => killerIds.includes(p.id)).map(p => p.name);
       const stage = room.stageIndex;
 
       if (stage === 0) {
-        return `${theme.intro.replace("{victim}", theme.victim)}\n\nJanela do crime: ${theme.timeWindow}. Há ${killers.length === 1 ? "1 assassino" : "2 assassinos"} entre os presentes — cada um tem relação prévia com a vítima e um motivo para estar por perto.`;
+        return `${theme.intro.replace("{victim}", theme.victim)}\n\nJanela do crime: ${theme.timeWindow}. Use as intimações para pedir as apresentações.`;
       }
       if (stage === 1) {
-        return `A perícia inicial indica que ${theme.victim} foi atingido(a) por: ${weapon}. Peça para cada jogador dizer onde estava, a que horas e por que foi até lá.`;
+        return `Ato I: libere a 1ª descoberta e intime cada jogador para dizer onde estava, a que horas e por que foi até lá.`;
       }
       if (stage === 2) {
-        return `As evidências apontam para o motivo: "${motive}". Agora confrontem relações antigas, horários e versões que não fecham!`;
+        return `Ato II: confronte as contradições cruzadas e use a Acareação para pressionar quem mudou de versão.`;
       }
       if (stage === 3) {
-        return `O tempo acabou! Cada jogador deve votar secretamente pelo celular em quem acredita ser o culpado principal.`;
+        return `Ato III: votação secreta aberta nos celulares. Confirme se todos registraram o voto.`;
       }
-      return `Fim de jogo! A verdade veio à tona: o(s) culpado(s) era(m) **${killers.join(" e ")}**, usando **${weapon}** por conta de **${motive}**.`;
-    }
-
-    function buildHostQuestions(room) {
-      const { theme, motive } = room.caseData;
-      return [
-        `Quem estava mais próximo de ${theme.timeWindow} e qual era a relação histórica com ${theme.victim}?`,
-        `Se há dois culpados, quem estaria cobrindo a rota de fuga de quem?`,
-        `Qual desculpa de "por que estava ali" soa mais forçada diante de "${motive}"?`,
-        "Alguém mudou o horário ou o cômodo em relação ao Ato I?"
-      ];
+      const step = room.revealStep || 0;
+      if (step === 0) return "Revelação Final: clique nos botões 1 → 2 → 3 → 4 para revelar o caso aos poucos.";
+      if (step === 1) return `1/4 — Descoberta central: ${discoveries?.[0]?.text || ""}`;
+      if (step === 2) return `2/4 — Arma e motivo: ${weapon} • ${motive}.`;
+      if (step === 3) return `3/4 — Culpado(s): ${killers.join(" e ")}.`;
+      const votes = room.votes || {};
+      const lines = (room.players || []).map(p => {
+        const vName = (room.players || []).find(x => x.id === votes[p.id])?.name || "não votou";
+        const hit = killerIds.includes(votes[p.id]) ? " (acertou)" : "";
+        return `• ${p.name} votou em ${vName}${hit}`;
+      });
+      return `4/4 — Placar da mesa:\n${lines.join("\n")}`;
     }
 
     function render() {
@@ -928,7 +1158,7 @@
       if (room.status === "lobby") {
         $("lobbyCode").textContent = room.code;
         $("lobbyRoleNote").textContent = state.role === "host"
-          ? `Você é o Narrador (${room.hostName}). Compartilhe o código acima com a família.`
+          ? `Você é o Narrador (${room.hostName}).`
           : `Você entrou como ${state.myName}.`;
         $("hostSettings").classList.toggle("hidden", state.role !== "host");
         $("btnStart").classList.toggle("hidden", state.role !== "host");
@@ -947,6 +1177,32 @@
         $("hostStageLabel").textContent = STAGES[room.stageIndex];
         $("hostRoomCode").textContent = room.code;
         $("hostScript").textContent = buildHostScript(room);
+        $("revealControls").classList.toggle("hidden", room.stageIndex !== 4);
+
+        const prevA = $("summonTargetA").value;
+        const prevB = $("summonTargetB").value;
+        const opts = players.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
+        $("summonTargetA").innerHTML = opts;
+        $("summonTargetB").innerHTML = opts;
+        if (prevA) $("summonTargetA").value = prevA;
+        if (prevB) $("summonTargetB").value = prevB;
+        $("summonTargetB").classList.toggle("hidden", $("summonMode").value !== "faceoff");
+
+        $("hostActiveSummon").textContent = room.summon
+          ? `Ativa (${room.summon.label}): ${room.summon.text}`
+          : "Nenhuma intimação ativa no momento.";
+
+        const discoveries = room.caseData.discoveries || [];
+        $("hostDiscoveries").innerHTML = discoveries.map((d, i) => `
+          <div class="discovery-item ${d.unlocked ? "" : "locked"}">
+            <div class="row" style="justify-content:space-between;">
+              <strong>${d.phase} — ${d.title}</strong>
+              <button class="secondary" style="padding:5px 10px;" onclick="toggleDiscoveries(${i})">${d.unlocked ? "Ocultar" : "Liberar"}</button>
+            </div>
+            <div class="muted" style="margin-top:6px;">${d.text}</div>
+            <div class="muted" style="margin-top:4px;"><em>Gancho: ${d.hook}</em></div>
+          </div>
+        `).join("");
 
         const killers = players.filter(p => room.caseData.killerIds.includes(p.id)).map(p => p.name);
         $("hostTruth").innerHTML = `
@@ -954,27 +1210,31 @@
           <p><strong>Assassino(s):</strong> ${killers.join(", ")}</p>
           <p><strong>Arma:</strong> ${room.caseData.weapon}</p>
           <p><strong>Motivo:</strong> ${room.caseData.motive}</p>
-          <p><strong>Janela:</strong> ${room.caseData.theme.timeWindow}</p>
+          <p><strong>Segredo da vítima:</strong> ${room.caseData.theme.victimSecret}</p>
         `;
-        $("hostQuestions").innerHTML = buildHostQuestions(room).map(q => `<li>${q}</li>`).join("");
+        $("hostContradictions").innerHTML = (room.caseData.contradictions || []).map(c => `<li>${c}</li>`).join("");
 
         const votes = room.votes || {};
+        const spoken = room.spokenIds || [];
         $("hostPlayersTable").innerHTML = players.map(p => {
           const d = room.caseData.dossiers[p.id];
           const isKiller = d.role === "ASSASSINO";
-          const votedId = votes[p.id];
-          const votedName = players.find(x => x.id === votedId)?.name || "—";
+          const votedName = players.find(x => x.id === votes[p.id])?.name || "—";
+          const hasSpoken = spoken.includes(p.id);
           return `
             <div class="card" style="margin:0;background:var(--panel-2);">
               <div class="row" style="justify-content:space-between;">
-                <strong>${p.name}</strong>
+                <div class="row">
+                  <strong>${p.name}</strong>
+                  ${hasSpoken ? `<span class="spoken-tag">Já falou</span>` : ""}
+                </div>
                 <span class="pill ${isKiller ? "killer" : "innocent"}">${d.role}</span>
               </div>
               <div class="muted" style="margin-top:6px;"><strong>Local/Hora:</strong> ${d.location} (${d.exactTime})</div>
               <div class="muted" style="margin-top:4px;"><strong>Relação:</strong> ${d.relation}</div>
-              <div class="muted" style="margin-top:4px;"><strong>Motivo da ida:</strong> ${d.whyThere}</div>
               <div class="muted" style="margin-top:4px;"><strong>Segredo:</strong> ${d.eventSecret}</div>
               <div class="muted" style="margin-top:6px;"><strong>Voto:</strong> ${votedName}</div>
+              <button class="secondary" style="margin-top:8px;padding:6px 10px;" onclick="toggleSpoken('${p.id}')">${hasSpoken ? "Desmarcar fala" : "Marcar que falou"}</button>
             </div>
           `;
         }).join("");
@@ -990,6 +1250,14 @@
       $("playerRolePill").textContent = d.role;
       $("playerRolePill").className = "pill " + (isKiller ? "killer" : "innocent");
 
+      const summon = room.summon;
+      const isTargeted = summon && (!summon.targetIds?.length || summon.targetIds.includes(state.myId));
+      $("playerSummonBanner").classList.toggle("hidden", !isTargeted);
+      if (isTargeted) {
+        $("playerSummonTag").textContent = summon.label;
+        $("playerSummonText").textContent = summon.text;
+      }
+
       $("playerDossier").innerHTML = `
         <div class="dossier-item"><div class="lbl">Onde estava & hora</div>${d.location} • por volta das <strong>${d.exactTime}</strong></div>
         <div class="dossier-item"><div class="lbl">Por que estava ali</div>Você ${d.whyThere}.</div>
@@ -1002,12 +1270,18 @@
       $("accomplicePanel").classList.toggle("hidden", !showAccomplice);
       if (showAccomplice) {
         $("accomplicePartnerName").textContent = `Cúmplice: ${d.partners.join(", ")}`;
-        $("accomplicePlan").textContent = `${d.accompliceRole || ""} — ${d.accomplicePlan || ""}`;
+        $("accomplicePlan").textContent = d.accomplicePlan || "";
+        $("accompliceDivergence").textContent = d.accompliceDivergence || "";
         const msgs = room.accompliceChat || [];
         $("accompliceChatLog").innerHTML = msgs.length
           ? msgs.map(m => `<div class="chat-msg"><strong>${m.sender}:</strong> ${m.text}</div>`).join("")
           : `<div class="muted">Nenhuma mensagem combinada ainda.</div>`;
       }
+
+      const unlockedDisc = (room.caseData.discoveries || []).filter(x => x.unlocked);
+      $("playerDiscoveries").innerHTML = unlockedDisc.length
+        ? unlockedDisc.map(x => `<div class="discovery-item"><strong>${x.phase} — ${x.title}:</strong> ${x.text}</div>`).join("")
+        : `<div class="muted">Nenhuma descoberta liberada ainda.</div>`;
 
       const clues = [];
       for (let i = 0; i <= room.stageIndex; i++) {
@@ -1029,12 +1303,31 @@
     }
 
     initThemes();
+    prefillFromQuery();
+    $("btnCopyCode").onclick = () => {
+      if (!state.roomCode) return;
+      navigator.clipboard?.writeText(state.roomCode);
+      alert("Código copiado: " + state.roomCode);
+    };
+    $("btnCopyLink").onclick = () => {
+      if (!state.roomCode) return;
+      const url = `${window.location.origin}${window.location.pathname}?room=${state.roomCode}`;
+      navigator.clipboard?.writeText(url);
+      alert("Link copiado!");
+    };
     $("btnCreate").onclick = createRoom;
     $("btnJoin").onclick = joinRoom;
     $("btnLeave").onclick = leaveRoom;
     $("btnHostLeave").onclick = leaveRoom;
     $("btnPlayerLeave").onclick = leaveRoom;
     $("btnStart").onclick = startGame;
+    $("summonMode").onchange = render;
+    $("btnSendSummon").onclick = () => sendSummon();
+    $("btnClearSummon").onclick = clearSummon;
+    $("btnRevStep1").onclick = () => setRevealStep(1);
+    $("btnRevStep2").onclick = () => setRevealStep(2);
+    $("btnRevStep3").onclick = () => setRevealStep(3);
+    $("btnRevStep4").onclick = () => setRevealStep(4);
     $("btnSendAccomplice").onclick = sendAccompliceMessage;
     $("accompliceInput").addEventListener("keydown", (e) => {
       if (e.key === "Enter") sendAccompliceMessage();
