@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mistério em Família v2 — Multiplayer</title>
+  <style>
+    :root {
+      --bg: #0f1116;
+      --panel: #171b24;
+      --panel-2: #1f2532;
+      --text: #eef1f7;
+      --muted: #9aa5b8;
+      --accent: #d4a853;
+      --accent-2: #8c5e2b;
+      --danger: #d9534f;
+      --ok: #3ea66b;
+      --border: #2c3547;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1b202d, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    h1, h2, h3 { margin: 0 0 10px; }
+    .muted { color: var(--muted); font-size: 0.92rem; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.28);
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    input, select, button, textarea {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      background: var(--panel-2);
+      color: var(--text);
+    }
+    input, select { flex: 1; min-width: 160px; }
+    button {
+      cursor: pointer;
+      background: var(--accent);
+      color: #14110b;
+      font-weight: 700;
+      border: none;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:hover { opacity: 0.94; }
+    button:active { transform: scale(0.98); }
+    button.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); font-weight: 600; }
+    button.danger { background: var(--danger); color: #fff; }
+    .code-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.25rem;
+      letter-spacing: 0.14em;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #0b0d12;
+      border: 1px dashed var(--accent);
+      color: var(--accent);
+    }
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+    .pill.killer { background: rgba(217,83,79,0.2); border-color: var(--danger); color: #ff9b98; }
+    .pill.innocent { background: rgba(62,166,107,0.18); border-color: var(--ok); color: #8ee0b0; }
+    .script-box {
+      background: #11151d;
+      border-left: 4px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 8px;
+      white-space: pre-line;
+      line-height: 1.5;
+    }
+    ul { margin: 6px 0 0 18px; padding: 0; }
+    li { margin-bottom: 6px; }
+    .hidden { display: none; }
+    .player-chip {
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <h1>Mistério em Família v2</h1>
+          <div class="muted">Multiplayer com Narrador • 4 Temas • 1 ou 2 Assassinos • Nomes Reais</div>
+        </div>
+        <span id="connStatus" class="pill">Pronto</span>
+      </div>
+    </div>
+
+    <!-- TELA INICIAL -->
+    <div id="screenHome" class="card">
+      <h2>Entrar ou Criar Sala</h2>
+      <div class="grid-2" style="margin-top:10px;">
+        <div class="card" style="margin:0;background:var(--panel-2);">
+          <h3>Criar Sala (Narrador)</h3>
+          <p class="muted">Você conduz a história, vê a verdade completa e não entra como suspeito.</p>
+          <div class="row">
+            <input id="hostName" placeholder="Seu nome (Narrador)" value="Narrador" />
+            <button id="btnCreate">Criar Sala</button>
+          </div>
+        </div>
+        <div class="card" style="margin:0;background:var(--panel-2);">
+          <h3>Entrar na Sala (Jogador)</h3>
+          <p class="muted">Seu nome digitado aqui será o nome do seu personagem na partida.</p>
+          <div class="row" style="margin-bottom:8px;">
+            <input id="joinName" placeholder="Seu nome" />
+            <input id="joinCode" placeholder="Código (ex: BLK42)" maxlength="6" style="text-transform:uppercase;" />
+          </div>
+          <button id="btnJoin" class="secondary" style="width:100%;">Entrar na Partida</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOBBY -->
+    <div id="screenLobby" class="card hidden">
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <h2>Sala <span id="lobbyCode" class="code-badge"></span></h2>
+          <div id="lobbyRoleNote" class="muted"></div>
+        </div>
+        <button id="btnLeave" class="secondary">Sair</button>
+      </div>
+
+      <div id="hostSettings" class="hidden" style="margin-top:14px;">
+        <div class="grid-2">
+          <div>
+            <label class="muted">Tema da Partida</label>
+            <select id="themeSelect"></select>
+          </div>
+          <div>
+            <label class="muted">Quantidade de Assassinos</label>
+            <select id="killerCountSelect">
+              <option value="1">1 Assassino</option>
+              <option value="2">2 Assassinos (Cúmplices)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin-top:16px;">Jogadores na Sala (<span id="playerCount">0</span>)</h3>
+      <div id="playerList" class="row"></div>
+
+      <div class="row" style="margin-top:16px;">
+        <button id="btnStart" class="hidden">Iniciar Investigação</button>
+        <span id="waitNote" class="muted">Aguardando o Narrador iniciar (mínimo 3 jogadores).</span>
+      </div>
+    </div>
+
+    <!-- PAINEL DO NARRADOR -->
+    <div id="screenHost" class="hidden">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <span class="pill">PAINEL DO NARRADOR</span>
+            <h2 id="hostThemeTitle" style="margin-top:6px;"></h2>
+            <div class="muted">Etapa atual: <strong id="hostStageLabel"></strong> • Sala <span id="hostRoomCode"></span></div>
+          </div>
+          <div class="row">
+            <button id="btnPrevStage" class="secondary">Etapa Anterior</button>
+            <button id="btnNextStage">Avançar Etapa</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Roteiro de Narração (Fale em Voz Alta)</h3>
+        <div id="hostScript" class="script-box"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Verdade Absoluta do Caso</h3>
+          <div id="hostTruth"></div>
+        </div>
+        <div class="card">
+          <h3>Perguntas e Provocações (Opcional)</h3>
+          <div class="muted" style="margin-bottom:8px;">Use apenas se quiser pressionar alguém ou semear dúvida.</div>
+          <ul id="hostQuestions"></ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Papéis e Segredos dos Jogadores</h3>
+        <div id="hostPlayersTable" class="grid-2"></div>
+      </div>
+    </div>
+
+    <!-- PAINEL DO JOGADOR -->
+    <div id="screenPlayer" class="hidden">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <h2 id="playerNameTitle"></h2>
+            <div class="muted">Etapa atual: <strong id="playerStageLabel"></strong> • Sala <span id="playerRoomCode"></span></div>
+          </div>
+          <span id="playerRolePill" class="pill"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Seu Dossiê Secreto</h3>
+        <div id="playerDossier"></div>
+      </div>
+
+      <div class="card">
+        <h3>Pistas Desbloqueadas na Etapa</h3>
+        <ul id="playerClues"></ul>
+      </div>
+
+      <div id="voteCard" class="card hidden">
+        <h3>Votação Final Secreta</h3>
+        <p class="muted">Escolha quem você acredita ser o culpado principal.</p>
+        <div class="row">
+          <select id="voteSelect"></select>
+          <button id="btnVote">Registrar Voto</button>
+        </div>
+        <div id="voteStatus" class="muted" style="margin-top:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const THEMES = {
+      blackwood: {
+        name: "Mansão Blackwood",
+        victim: "Arthur Blackwood",
+        weapons: ["Chá de Ervas com Acônito", "Castiçal de Bronze", "Tesoura de Poda"],
+        motives: ["Revisão do testamento", "Dívidas do cassino da família", "Chantagem sobre um escândalo antigo"],
+        intro: "Chove forte sobre a Mansão Blackwood. Após o brinde da meia-noite, {victim} é encontrado sem vida no escritório, com as portas trancadas por dentro."
+      },
+      expresso: {
+        name: "Expresso da Meia-Noite",
+        victim: "Dra. Helena Vasconcelos",
+        weapons: ["Injeção de Sedativo", "Abre-Cartas de Prata", "Lenço de Seda"],
+        motives: ["Roubo de um dossiê confidencial", "Vingança por um erro médico", "Encobrir um desvio de fundos"],
+        intro: "Uma avalanche bloqueia os trilhos nos Alpes. No vagão-restaurante, {victim} cai sobre a mesa logo após apagar as luzes."
+      },
+      museu: {
+        name: "Gala no Museu Imperial",
+        victim: "Curador Henrique Prado",
+        weapons: ["Estilete de Restauração", "Taça Envenenada", "Cabo de Microfone"],
+        motives: ["Substituição de obra por falsificação", "Leilão ilegal de relíquias", "Demissão iminente com ameaças"],
+        intro: "Durante o encerramento do leilão beneficente, um blecaute de 40 segundos precede a queda de {victim} diante do cofre principal."
+      },
+      iate: {
+        name: "Iate Solaris",
+        victim: "Marcos Tavares",
+        weapons: ["Sinalizador Modificado", "Garrafa de Rum Adulterada", "Gancho de Ancoragem"],
+        motives: ["Quebra de sociedade bilionária", "Seguro de vida fraudulento", "Segredo sobre o naufrágio anterior"],
+        intro: "Longe da costa, o rádio do Iate Solaris para de responder. {victim} é achado no convés inferior antes do amanhecer."
+      },
+      polar: {
+        name: "Estação Polar Aurora",
+        victim: "Prof. Eduardo Nogueira",
+        weapons: ["Ferramenta de Gelo", "Válvula de Oxigênio Sabotada", "Composto Químico no Café"],
+        motives: ["Falsificação de dados da pesquisa", "Corte de financiamento da expedição", "Vazamento de segredo industrial"],
+        intro: "Uma nevasca severa isola a Estação Polar Aurora por dias. Na manhã seguinte, {victim} é encontrado sem vida no laboratório térmico."
+      },
+      teatro: {
+        name: "Bastidores do Teatro Municipal",
+        victim: "Diretor Otávio Ribeiro",
+        weapons: ["Peso de Cortina de Ferro", "Agulha de Figurino com Veneno", "Cordão de Iluminação"],
+        motives: ["Corte repentino de papel principal", "Plágio do roteiro premiado", "Dívidas ocultas da produtora"],
+        intro: "Na noite de estreia, os aplausos se calam quando as luzes voltam no camarim e revelam o corpo de {victim} antes do bis."
+      },
+      vinicola: {
+        name: "Vinícola Monte Claro",
+        victim: "Dona Beatriz Lacerda",
+        weapons: ["Rolha/Saca-rolhas de Aço", "Garrafa Reserva Adulterada", "Barra de Barril de Carvalho"],
+        motives: ["Venda secreta das terras da família", "Sabotagem da safra premiada", "Herança contestada por parentes"],
+        intro: "Durante a festa da colheita, o cheiro de vinho derramado conduz os convidados até a adega subterrânea, onde {victim} caiu em silêncio."
+      },
+      clinica: {
+        name: "Clínica Santa Clara",
+        victim: "Dr. Ricardo Almeida",
+        weapons: ["Seringa de Anestésico", "Bisturi Descartável", "Frasco de Solução Trocado"],
+        motives: ["Encobrir prontuário alterado", "Briga pela diretoria da clínica", "Processo sigiloso prestes a vazar"],
+        intro: "Um apagão atinge o último andar da Clínica Santa Clara às 2h da madrugada. Quando o gerador liga, {victim} não está mais vivo."
+      },
+      hotel: {
+        name: "Hotel Grand Mirante",
+        victim: "Socialite Camila Ferraz",
+        weapons: ["Taça de Champanhe Alterada", "Chave-Mestra Pesada", "Cinto de Cetim"],
+        motives: ["Joias desaparecidas da suíte", "Chantagem em fotos antigas", "Divórcio milionário iminente"],
+        intro: "No réveillon fechado da cobertura do Hotel Grand Mirante, os fogos abafam o som da confusão que deixou {victim} sem vida na varanda."
+      },
+      acampamento: {
+        name: "Acampamento Rio Negro",
+        victim: "Guia Lucas Mendonça",
+        weapons: ["Canivete de Sobrevivência", "Corda de Rapel Rompida", "Cantil com Água Contaminada"],
+        motives: ["Acidente antigo abafado na trilha", "Disputa pela posse do terreno", "Descoberta de caça/extração ilegal"],
+        intro: "Sem sinal de celular no meio da mata, a fogueira da madrugada se apaga. Ao nascer do sol, {victim} é encontrado próximo à margem do rio."
+      }
+    };
+
+    const STAGES = [
+      "Prólogo",
+      "Ato I — A Cena do Crime",
+      "Ato II — Contradições",
+      "Ato III — Votação",
+      "Revelação Final"
+    ];
+
+    const SECRETS = [
+      "escondeu um envelope lacrado no bolso antes da confusão",
+      "mentiu sobre ter visto a vítima entrando sozinha",
+      "teve uma discussão acalorada horas antes do crime",
+      "pegou um objeto da cena sem avisar ninguém",
+      "estava prestes a ser prejudicado(a) por uma revelação da vítima",
+      "apagou uma mensagem suspeita do celular naquela noite",
+      "ouviu um barulho estranho, mas escolheu não contar a ninguém",
+      "precisava urgentemente recuperar um documento que estava com a vítima"
+    ];
+
+    const ALIBIS = [
+      "disse que estava conferindo o celular na varanda",
+      "afirmou que pegava água na cozinha/copa sozinho(a)",
+      "alegou que ajustava o casaco no corredor",
+      "garantiu que conversava com alguém da equipe por dois minutos",
+      "disse que saiu rapidamente para tomar um ar lá fora",
+      "afirmou que foi procurar um objeto perdido na mochila/bolsa",
+      "alegou que passou no banheiro exatamente naquele horário",
+      "garantiu que checava o relógio perto da entrada principal"
+    ];
+
+    const state = {
+      role: null, // 'host' | 'player'
+      myId: "u_" + Math.random().toString(36).slice(2, 8),
+      myName: "",
+      roomCode: "",
+      channel: null,
+      room: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function initThemes() {
+      const sel = $("themeSelect");
+      sel.innerHTML = Object.entries(THEMES)
+        .map(([k, v]) => `<option value="${k}">${v.name}</option>`)
+        .join("");
+    }
+
+    function storageKey(code) {
+      return "misterio_v2_room_" + code;
+    }
+
+    function loadRoom(code) {
+      try {
+        const raw = localStorage.getItem(storageKey(code));
+        return raw ? JSON.parse(raw) : null;
+      } catch { return null; }
+    }
+
+    function saveRoom(room) {
+      localStorage.setItem(storageKey(room.code), JSON.stringify(room));
+      if (state.channel) {
+        state.channel.postMessage({ type: "ROOM_SYNC", room });
+      }
+      state.room = room;
+      render();
+    }
+
+    function connectChannel(code) {
+      if (state.channel) state.channel.close();
+      state.channel = new BroadcastChannel("misterio_v2_" + code);
+      state.channel.onmessage = (ev) => {
+        if (ev.data?.type === "ROOM_SYNC" && ev.data.room?.code === code) {
+          state.room = ev.data.room;
+          render();
+        }
+      };
+      window.addEventListener("storage", (ev) => {
+        if (ev.key === storageKey(code) && ev.newValue) {
+          state.room = JSON.parse(ev.newValue);
+          render();
+        }
+      });
+    }
+
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function createRoom() {
+      const hostName = ($("hostName").value || "Narrador").trim();
+      const code = Math.random().toString(36).substring(2, 7).toUpperCase();
+      const room = {
+        code,
+        hostId: state.myId,
+        hostName,
+        themeKey: "blackwood",
+        killerCount: 1,
+        status: "lobby", // 'lobby' | 'playing'
+        stageIndex: 0,
+        players: [],
+        caseData: null,
+        votes: {}
+      };
+      state.role = "host";
+      state.myName = hostName;
+      state.roomCode = code;
+      connectChannel(code);
+      saveRoom(room);
+    }
+
+    function joinRoom() {
+      const name = ($("joinName").value || "").trim();
+      const code = ($("joinCode").value || "").trim().toUpperCase();
+      if (!name || !code) return alert("Preencha seu nome e o código da sala.");
+      const room = loadRoom(code);
+      if (!room) return alert("Sala não encontrada neste navegador/aba. Crie uma sala primeiro.");
+      const existing = room.players.find(p => p.id === state.myId || p.name.toLowerCase() === name.toLowerCase());
+      if (!existing) {
+        room.players.push({ id: state.myId, name });
+      } else {
+        existing.name = name;
+      }
+      state.role = "player";
+      state.myName = name;
+      state.roomCode = code;
+      connectChannel(code);
+      saveRoom(room);
+    }
+
+    function startGame() {
+      const room = state.room;
+      if (!room || state.role !== "host") return;
+      if (room.players.length < 3) return alert("Adicione pelo menos 3 jogadores.");
+
+      const theme = THEMES[room.themeKey] || THEMES.blackwood;
+      const killerCount = Math.min(Number(room.killerCount) || 1, Math.max(1, room.players.length - 1));
+      const shuffledPlayers = shuffle(room.players);
+      const killerIds = new Set(shuffledPlayers.slice(0, killerCount).map(p => p.id));
+
+      const weapon = pickRandom(theme.weapons);
+      const motive = pickRandom(theme.motives);
+      const secretsPool = shuffle(SECRETS);
+      const alibisPool = shuffle(ALIBIS);
+
+      const dossiers = {};
+      room.players.forEach((p, idx) => {
+        const isKiller = killerIds.has(p.id);
+        const partners = room.players
+          .filter(other => killerIds.has(other.id) && other.id !== p.id)
+          .map(other => other.name);
+
+        dossiers[p.id] = {
+          role: isKiller ? "ASSASSINO" : "INOCENTE",
+          partners,
+          secret: secretsPool[idx % secretsPool.length],
+          alibi: alibisPool[idx % alibisPool.length],
+          clues: {
+            0: ["Você recebeu seu personagem. Mantenha calma e observe os outros."],
+            1: [
+              isKiller
+                ? `Atenção: a arma usada foi "${weapon}". Não deixe ninguém ligar isso ao seu álibi.`
+                : `Você notou que ${room.players[(idx + 1) % room.players.length].name} parecia tenso(a) perto da cena.`
+            ],
+            2: [
+              isKiller
+                ? `Seu motivo envolve: ${motive.toLowerCase()}. Se pressionado, culpe um álibi contraditório.`
+                : `Um detalhe aponta que o motivo envolve ${motive.toLowerCase()}.`
+            ],
+            3: ["Hora da votação final. Analise quem mais contradisse o próprio álibi."],
+            4: ["A investigação terminou. Acompanhe a revelação do Narrador."]
+          }
+        };
+      });
+
+      room.caseData = { theme, weapon, motive, killerIds: [...killerIds], dossiers };
+      room.status = "playing";
+      room.stageIndex = 0;
+      room.votes = {};
+      saveRoom(room);
+    }
+
+    function buildHostScript(room) {
+      const { theme, weapon, motive, killerIds } = room.caseData;
+      const killers = room.players.filter(p => killerIds.includes(p.id)).map(p => p.name);
+      const stage = room.stageIndex;
+
+      if (stage === 0) {
+        return `${theme.intro.replace("{victim}", theme.victim)}\n\nHoje há ${killers.length === 1 ? "1 assassino" : "2 assassinos"} entre os presentes. Todos os demais são inocentes — mas cada um tem um segredo próprio.`;
+      }
+      if (stage === 1) {
+        return `A perícia inicial indica que ${theme.victim} foi atingido(a) por: ${weapon}. Peça para cada jogador comentar brevemente onde diz que estava.`;
+      }
+      if (stage === 2) {
