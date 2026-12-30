@@ -26,7 +26,7 @@
       min-height: 100vh;
       padding: 16px;
     }
-    .wrap { max-width: 920px; margin: 0 auto; }
+    .wrap { max-width: 960px; margin: 0 auto; }
     h1, h2, h3 { margin: 0 0 10px; }
     .muted { color: var(--muted); font-size: 0.92rem; }
     .card {
@@ -38,7 +38,7 @@
       box-shadow: 0 10px 28px rgba(0,0,0,0.28);
     }
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; }
     input, select, button, textarea {
       font: inherit;
       border-radius: 10px;
@@ -48,6 +48,7 @@
       color: var(--text);
     }
     input, select { flex: 1; min-width: 160px; }
+    textarea { width: 100%; min-height: 110px; resize: vertical; line-height: 1.45; }
     button {
       cursor: pointer;
       background: var(--accent);
@@ -70,6 +71,23 @@
       border: 1px dashed var(--accent);
       color: var(--accent);
     }
+    .timer-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.35rem;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 10px;
+      background: #0b0d12;
+      border: 1px solid var(--border);
+      color: var(--accent);
+      min-width: 92px;
+      text-align: center;
+    }
+    .timer-badge.urgent {
+      border-color: var(--danger);
+      color: #ff9b98;
+      background: rgba(217,83,79,0.16);
+    }
     .pill {
       display: inline-block;
       padding: 3px 10px;
@@ -89,6 +107,46 @@
       white-space: pre-line;
       line-height: 1.5;
     }
+    .dossier-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .dossier-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .dossier-item .lbl {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .accomplice-box {
+      background: rgba(217,83,79,0.1);
+      border: 1px solid rgba(217,83,79,0.5);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .chat-log {
+      max-height: 190px;
+      overflow-y: auto;
+      background: #0d1017;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .chat-msg { font-size: 0.9rem; line-height: 1.35; }
+    .chat-msg strong { color: #ff9b98; }
     ul { margin: 6px 0 0 18px; padding: 0; }
     li { margin-bottom: 6px; }
     .hidden { display: none; }
@@ -190,6 +248,21 @@
       </div>
 
       <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <div class="row">
+            <h3 style="margin:0;">Cronômetro</h3>
+            <span id="hostTimerDisplay" class="timer-badge">00:00</span>
+          </div>
+          <div class="row">
+            <button id="btnTimer3m" class="secondary">3 min</button>
+            <button id="btnTimer1m" class="secondary">1 min</button>
+            <button id="btnTimerToggle" class="secondary">Pausar</button>
+            <button id="btnTimerReset" class="secondary">Zerar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
         <h3>Roteiro de Narração (Fale em Voz Alta)</h3>
         <div id="hostScript" class="script-box"></div>
       </div>
@@ -207,7 +280,7 @@
       </div>
 
       <div class="card">
-        <h3>Papéis, Segredos e Votos</h3>
+        <h3>Papéis, Dossiês e Votos</h3>
         <div id="hostPlayersTable" class="grid-2"></div>
       </div>
     </div>
@@ -221,6 +294,7 @@
             <div class="muted">Etapa atual: <strong id="playerStageLabel"></strong> • Sala <span id="playerRoomCode"></span></div>
           </div>
           <div class="row">
+            <span id="playerTimerDisplay" class="timer-badge hidden">00:00</span>
             <span id="playerRolePill" class="pill"></span>
             <button id="btnPlayerLeave" class="secondary">Sair</button>
           </div>
@@ -228,13 +302,33 @@
       </div>
 
       <div class="card">
-        <h3>Seu Dossiê Secreto</h3>
-        <div id="playerDossier"></div>
+        <h3>Seu Dossiê Completo do Personagem</h3>
+        <div id="playerDossier" class="dossier-grid"></div>
+        <div id="accomplicePanel" class="accomplice-box hidden">
+          <div class="row" style="justify-content:space-between;">
+            <span class="pill killer">CANAL SECRETO DOS CÚMPLICES</span>
+            <span id="accomplicePartnerName" class="muted"></span>
+          </div>
+          <p id="accomplicePlan" style="margin:8px 0 10px;line-height:1.45;"></p>
+          <div id="accompliceChatLog" class="chat-log"></div>
+          <div class="row">
+            <input id="accompliceInput" placeholder="Combine um álibi ou alerta rápido..." />
+            <button id="btnSendAccomplice" class="danger">Enviar</button>
+          </div>
+        </div>
       </div>
 
       <div class="card">
         <h3>Pistas Desbloqueadas na Etapa</h3>
         <ul id="playerClues"></ul>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <h3 style="margin:0;">Suas Anotações Privadas</h3>
+          <span id="notesSavedHint" class="muted">Salvo apenas neste celular</span>
+        </div>
+        <textarea id="playerNotes" placeholder="Anote suspeitas, horários, relações e contradições... (ninguém mais vê isso)" style="margin-top:8px;"></textarea>
       </div>
 
       <div id="voteCard" class="card hidden">
@@ -292,13 +386,18 @@
 
     const badge = document.getElementById("connStatus");
     if (badge) badge.textContent = "Online (Firebase)";
+    if (window.tryAutoReconnect) window.tryAutoReconnect();
   </script>
 
   <script>
+    const SESSION_KEY = "misterio_v2_session";
+
     const THEMES = {
       blackwood: {
         name: "Mansão Blackwood",
         victim: "Arthur Blackwood",
+        timeWindow: "entre 23h45 e 00h10",
+        locations: ["Biblioteca dos fundos", "Jardim de inverno", "Copa da cozinha", "Escadaria do mezanino", "Adega de vinhos", "Varanda coberta"],
         weapons: ["Chá de Ervas com Acônito", "Castiçal de Bronze", "Tesoura de Poda"],
         motives: ["Revisão do testamento", "Dívidas do cassino da família", "Chantagem sobre um escândalo antigo"],
         intro: "Chove forte sobre a Mansão Blackwood. Após o brinde da meia-noite, {victim} é encontrado sem vida no escritório, com as portas trancadas por dentro."
@@ -306,6 +405,8 @@
       expresso: {
         name: "Expresso da Meia-Noite",
         victim: "Dra. Helena Vasconcelos",
+        timeWindow: "entre 00h20 e 00h45",
+        locations: ["Cabine 4B", "Passarela entre vagões", "Bar do maquinista", "Toilette do vagão-leito", "Compartimento de bagagens", "Janela panorâmica"],
         weapons: ["Injeção de Sedativo", "Abre-Cartas de Prata", "Lenço de Seda"],
         motives: ["Roubo de um dossiê confidencial", "Vingança por um erro médico", "Encobrir um desvio de fundos"],
         intro: "Uma avalanche bloqueia os trilhos nos Alpes. No vagão-restaurante, {victim} cai sobre a mesa logo após apagar as luzes."
@@ -313,6 +414,8 @@
       museu: {
         name: "Gala no Museu Imperial",
         victim: "Curador Henrique Prado",
+        timeWindow: "entre 22h50 e 23h15",
+        locations: ["Sala de esculturas", "Corredor de segurança", "Terraço do café", "Arquivo fotográfico", "Hall da bilheteria", "Sala de restauro"],
         weapons: ["Estilete de Restauração", "Taça Envenenada", "Cabo de Microfone"],
         motives: ["Substituição de obra por falsificação", "Leilão ilegal de relíquias", "Demissão iminente com ameaças"],
         intro: "Durante o encerramento do leilão beneficente, um blecaute de 40 segundos precede a queda de {victim} diante do cofre principal."
@@ -320,6 +423,8 @@
       iate: {
         name: "Iate Solaris",
         victim: "Marcos Tavares",
+        timeWindow: "entre 03h10 e 03h40",
+        locations: ["Casa de máquinas", "Cabine do capitão", "Ponte de comando", "Área da churrasqueira", "Despensa seca", "Plataforma de popa"],
         weapons: ["Sinalizador Modificado", "Garrafa de Rum Adulterada", "Gancho de Ancoragem"],
         motives: ["Quebra de sociedade bilionária", "Seguro de vida fraudulento", "Segredo sobre o naufrágio anterior"],
         intro: "Longe da costa, o rádio do Iate Solaris para de responder. {victim} é achado no convés inferior antes do amanhecer."
@@ -327,6 +432,8 @@
       polar: {
         name: "Estação Polar Aurora",
         victim: "Prof. Eduardo Nogueira",
+        timeWindow: "entre 01h30 e 02h00",
+        locations: ["Módulo de geradores", "Refeitório da equipe", "Estufa de amostras", "Corredor de despressurização", "Sala de rádio", "Beliche do setor norte"],
         weapons: ["Ferramenta de Gelo", "Válvula de Oxigênio Sabotada", "Composto Químico no Café"],
         motives: ["Falsificação de dados da pesquisa", "Corte de financiamento da expedição", "Vazamento de segredo industrial"],
         intro: "Uma nevasca severa isola a Estação Polar Aurora por dias. Na manhã seguinte, {victim} é encontrado sem vida no laboratório térmico."
@@ -334,6 +441,8 @@
       teatro: {
         name: "Bastidores do Teatro Municipal",
         victim: "Diretor Otávio Ribeiro",
+        timeWindow: "entre 22h15 e 22h40",
+        locations: ["Urdidura do palco", "Sala de figurino", "Cabine de som", "Escada de incêndio", "Camarim principal", "Coxias da esquerda"],
         weapons: ["Peso de Cortina de Ferro", "Agulha de Figurino com Veneno", "Cordão de Iluminação"],
         motives: ["Corte repentino de papel principal", "Plágio do roteiro premiado", "Dívidas ocultas da produtora"],
         intro: "Na noite de estreia, os aplausos se calam quando as luzes voltam no camarim e revelam o corpo de {victim} antes do bis."
@@ -341,6 +450,8 @@
       vinicola: {
         name: "Vinícola Monte Claro",
         victim: "Dona Beatriz Lacerda",
+        timeWindow: "entre 21h40 e 22h05",
+        locations: ["Galpão de barris", "Mirante dos parreirais", "Sala de degustação", "Escritório da fazenda", "Cozinha externa", "Porão antigo"],
         weapons: ["Rolha/Saca-rolhas de Aço", "Garrafa Reserva Adulterada", "Barra de Barril de Carvalho"],
         motives: ["Venda secreta das terras da família", "Sabotagem da safra premiada", "Herança contestada por parentes"],
         intro: "Durante a festa da colheita, o cheiro de vinho derramado conduz os convidados até a adega subterrânea, onde {victim} caiu em silêncio."
@@ -348,6 +459,8 @@
       clinica: {
         name: "Clínica Santa Clara",
         victim: "Dr. Ricardo Almeida",
+        timeWindow: "entre 01h55 e 02h20",
+        locations: ["Posto de enfermagem", "Farmácia interna", "Sala de repouso", "Elevador de serviço", "Recepção do 3º andar", "Copa noturna"],
         weapons: ["Seringa de Anestésico", "Bisturi Descartável", "Frasco de Solução Trocado"],
         motives: ["Encobrir prontuário alterado", "Briga pela diretoria da clínica", "Processo sigiloso prestes a vazar"],
         intro: "Um apagão atinge o último andar da Clínica Santa Clara às 2h da madrugada. Quando o gerador liga, {victim} não está mais vivo."
@@ -355,6 +468,8 @@
       hotel: {
         name: "Hotel Grand Mirante",
         victim: "Socialite Camila Ferraz",
+        timeWindow: "entre 00h00 e 00h25",
+        locations: ["Suíte presidencial", "Bar da piscina", "Corredor de serviço", "Sala de eventos", "Elevador panorâmico", "Hall do concierge"],
         weapons: ["Taça de Champanhe Alterada", "Chave-Mestra Pesada", "Cinto de Cetim"],
         motives: ["Joias desaparecidas da suíte", "Chantagem em fotos antigas", "Divórcio milionário iminente"],
         intro: "No réveillon fechado da cobertura do Hotel Grand Mirante, os fogos abafam o som da confusão que deixou {victim} sem vida na varanda."
@@ -362,6 +477,8 @@
       acampamento: {
         name: "Acampamento Rio Negro",
         victim: "Guia Lucas Mendonça",
+        timeWindow: "entre 03h40 e 04h15",
+        locations: ["Barraca de suprimentos", "Trilha do mirante", "Canoas atracadas", "Clareira da fogueira", "Abrigo de lona", "Borda do brejo"],
         weapons: ["Canivete de Sobrevivência", "Corda de Rapel Rompida", "Cantil com Água Contaminada"],
         motives: ["Acidente antigo abafado na trilha", "Disputa pela posse do terreno", "Descoberta de caça/extração ilegal"],
         intro: "Sem sinal de celular no meio da mata, a fogueira da madrugada se apaga. Ao nascer do sol, {victim} é encontrado próximo à margem do rio."
@@ -376,26 +493,44 @@
       "Revelação Final"
     ];
 
-    const SECRETS = [
-      "escondeu um envelope lacrado no bolso antes da confusão",
-      "mentiu sobre ter visto a vítima entrando sozinha",
-      "teve uma discussão acalorada horas antes do crime",
-      "pegou um objeto da cena sem avisar ninguém",
-      "estava prestes a ser prejudicado(a) por uma revelação da vítima",
-      "apagou uma mensagem suspeita do celular naquela noite",
-      "ouviu um barulho estranho, mas escolheu não contar a ninguém",
-      "precisava urgentemente recuperar um documento que estava com a vítima"
+    const RELATIONS = [
+      "Sócio(a) antigo que rompeu há dois anos após uma auditoria tensa.",
+      "Parente próximo que dependia de uma assinatura da vítima para não perder bens.",
+      "Subordinado(a) de confiança que já foi humilhado(a) publicamente pela vítima.",
+      "Ex-parceiro(a) de negócios com um acordo nunca quitado no papel.",
+      "Conhecido(a) de longa data que sabia de uma farsa que a vítima tentava abafar.",
+      "Prestador(a) de serviço recorrente que recebeu ordens contraditórias na véspera."
     ];
 
-    const ALIBIS = [
-      "disse que estava conferindo o celular na varanda",
-      "afirmou que pegava água na cozinha/copa sozinho(a)",
-      "alegou que ajustava o casaco no corredor",
-      "garantiu que conversava com alguém da equipe por dois minutos",
-      "disse que saiu rapidamente para tomar um ar lá fora",
-      "afirmou que foi procurar um objeto perdido na mochila/bolsa",
-      "alegou que passou no banheiro exatamente naquele horário",
-      "garantiu que checava o relógio perto da entrada principal"
+    const WHY_THERE = [
+      "disse que foi buscar um carregador/documento esquecido antes de ir embora",
+      "afirmou que precisava de silêncio para atender uma ligação urgente",
+      "alegou que tentava resolver um problema de energia ou acesso no setor",
+      "disse que foi checar se alguém havia deixado uma porta destrancada",
+      "afirmou que estava evitando um encontro constrangedor no salão principal",
+      "alegou que foi pegar gelo, água ou um remédio para passar mal"
+    ];
+
+    const EVENTS_SECRETS = [
+      "viu um envelope lacrado mudando de mão, mas escondeu o fato para não se comprometer",
+      "ouviu uma discussão abafada sobre dinheiro e apagou o registro de chamada depois",
+      "retirou um objeto pequeno do chão antes da chegada de todos e guardou no bolso",
+      "chegou atrasado(a) ao encontro anterior e inventou uma desculpa de trânsito/falha",
+      "recebeu um aviso anônimo horas antes pedindo para não contrariar a vítima",
+      "encontrou um copo/ferramenta fora do lugar e limpou as marcas por impulso"
+    ];
+
+    const CONTRADICTIONS = [
+      "Ninguém confirma ter visto você chegar no horário exato que você afirmou.",
+      "Seu relógio/celular marcava 10 minutos de diferença em relação ao que você contou.",
+      "Um detalhe do seu relato sobre a iluminação ou o barulho não bate com o local.",
+      "Você mencionou ter falado com a vítima antes, mas demorou a citar isso no início."
+    ];
+
+    const ACCOMPLICE_PLANS = [
+      "Plano Cobertura Cruzada: um confirma o horário do outro, mas evitem citar o mesmo detalhe do corredor.",
+      "Plano Distração: o cúmplice mais calmo puxa o foco para uma dívida antiga da vítima no Ato II.",
+      "Plano Silêncio: não defendam um ao outro cedo demais; só entrem em acordo se a votação virar para cima de um dos dois."
     ];
 
     const state = {
@@ -404,11 +539,153 @@
       myName: "",
       roomCode: "",
       unwatch: null,
-      room: null
+      room: null,
+      timerInterval: null
     };
 
     const $ = (id) => document.getElementById(id);
 
+    // --- Sessão / Reconexão ---
+    function saveSession() {
+      if (!state.roomCode || !state.role) return;
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify({
+          role: state.role,
+          myId: state.myId,
+          myName: state.myName,
+          roomCode: state.roomCode
+        }));
+      } catch {}
+    }
+
+    function clearSession() {
+      try { localStorage.removeItem(SESSION_KEY); } catch {}
+    }
+
+    window.tryAutoReconnect = async () => {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (!saved?.roomCode || !saved?.role) return;
+        const room = window.cloudLoadRoom ? await window.cloudLoadRoom(saved.roomCode) : null;
+        if (!room) {
+          clearSession();
+          return;
+        }
+        state.role = saved.role;
+        state.myId = saved.myId;
+        state.myName = saved.myName;
+        state.roomCode = saved.roomCode;
+        state.room = room;
+        watchRoom(saved.roomCode);
+        render();
+      } catch {}
+    };
+
+    // --- Anotações privadas ---
+    function notesKey() {
+      return `misterio_v2_notes_${state.roomCode}_${state.myId}`;
+    }
+
+    function loadNotes() {
+      const el = $("playerNotes");
+      if (!el || !state.roomCode) return;
+      try {
+        const saved = localStorage.getItem(notesKey()) || "";
+        if (document.activeElement !== el && el.value !== saved) {
+          el.value = saved;
+        }
+      } catch {}
+    }
+
+    function saveNotes() {
+      const el = $("playerNotes");
+      if (!el || !state.roomCode) return;
+      try {
+        localStorage.setItem(notesKey(), el.value);
+        $("notesSavedHint").textContent = "Anotações salvas";
+      } catch {}
+    }
+
+    // --- Cronômetro sincronizado ---
+    function formatTime(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function getRemainingSeconds(timer) {
+      if (!timer) return 0;
+      if (timer.running && timer.endsAt) {
+        return Math.max(0, (timer.endsAt - Date.now()) / 1000);
+      }
+      return Math.max(0, Number(timer.remainingSec) || 0);
+    }
+
+    function updateTimerUI() {
+      const room = state.room;
+      const timer = room?.timer;
+      const rem = getRemainingSeconds(timer);
+      const text = formatTime(rem);
+      const urgent = rem > 0 && rem <= 30;
+
+      const hostEl = $("hostTimerDisplay");
+      if (hostEl) {
+        hostEl.textContent = text;
+        hostEl.classList.toggle("urgent", urgent);
+      }
+      const toggleBtn = $("btnTimerToggle");
+      if (toggleBtn) {
+        toggleBtn.textContent = timer?.running ? "Pausar" : "Retomar";
+      }
+
+      const playerEl = $("playerTimerDisplay");
+      if (playerEl) {
+        const show = rem > 0 || timer?.running;
+        playerEl.classList.toggle("hidden", !show);
+        playerEl.textContent = text;
+        playerEl.classList.toggle("urgent", urgent);
+      }
+    }
+
+    function ensureTimerLoop() {
+      if (state.timerInterval) return;
+      state.timerInterval = setInterval(updateTimerUI, 500);
+    }
+
+    function setTimer(seconds) {
+      if (!state.room || state.role !== "host") return;
+      state.room.timer = {
+        running: true,
+        endsAt: Date.now() + seconds * 1000,
+        remainingSec: seconds
+      };
+      saveRoom(state.room);
+    }
+
+    function toggleTimer() {
+      if (!state.room || state.role !== "host") return;
+      const timer = state.room.timer || { running: false, remainingSec: 0 };
+      if (timer.running) {
+        const rem = Math.ceil(getRemainingSeconds(timer));
+        state.room.timer = { running: false, endsAt: null, remainingSec: rem };
+      } else {
+        const rem = Math.max(0, Math.ceil(Number(timer.remainingSec) || 0));
+        if (rem <= 0) return;
+        state.room.timer = { running: true, endsAt: Date.now() + rem * 1000, remainingSec: rem };
+      }
+      saveRoom(state.room);
+    }
+
+    function resetTimer() {
+      if (!state.room || state.role !== "host") return;
+      state.room.timer = { running: false, endsAt: null, remainingSec: 0 };
+      saveRoom(state.room);
+    }
+
+    // --- Jogo ---
     function initThemes() {
       $("themeSelect").innerHTML = Object.entries(THEMES)
         .map(([k, v]) => `<option value="${k}">${v.name}</option>`)
@@ -462,11 +739,14 @@
         stageIndex: 0,
         players: [],
         caseData: null,
-        votes: {}
+        votes: {},
+        accompliceChat: [],
+        timer: { running: false, endsAt: null, remainingSec: 0 }
       };
       state.role = "host";
       state.myName = hostName;
       state.roomCode = code;
+      saveSession();
       await saveRoom(room);
       watchRoom(code);
     }
@@ -488,6 +768,7 @@
       state.role = "player";
       state.myName = name;
       state.roomCode = code;
+      saveSession();
       await saveRoom(room);
       watchRoom(code);
     }
@@ -498,6 +779,7 @@
       state.role = null;
       state.roomCode = "";
       state.room = null;
+      clearSession();
       render();
     }
 
@@ -514,8 +796,12 @@
 
       const weapon = pickRandom(theme.weapons);
       const motive = pickRandom(theme.motives);
-      const secretsPool = shuffle(SECRETS);
-      const alibisPool = shuffle(ALIBIS);
+      const locationsPool = shuffle(theme.locations);
+      const relationsPool = shuffle(RELATIONS);
+      const whyPool = shuffle(WHY_THERE);
+      const eventsPool = shuffle(EVENTS_SECRETS);
+      const contradictionsPool = shuffle(CONTRADICTIONS);
+      const accomplicePlan = pickRandom(ACCOMPLICE_PLANS);
 
       const dossiers = {};
       players.forEach((p, idx) => {
@@ -524,33 +810,75 @@
           .filter(other => killerIds.has(other.id) && other.id !== p.id)
           .map(other => other.name);
 
+        const location = locationsPool[idx % locationsPool.length];
+        const relation = relationsPool[idx % relationsPool.length];
+        const whyThere = whyPool[idx % whyPool.length];
+        const eventSecret = eventsPool[idx % eventsPool.length];
+        const contradiction = contradictionsPool[idx % contradictionsPool.length];
+        const exactTime = `${String((23 + (idx % 3)) % 24).padStart(2, "0")}:${String((idx * 7 + 5) % 60).padStart(2, "0")}`;
+
+        const accompliceRole = isKiller && partners.length > 0
+          ? (idx % 2 === 0 ? "Executor(a) — manteve contato perto da cena" : "Encobridor(a) — desviou atenção dos outros")
+          : null;
+
         dossiers[p.id] = {
           role: isKiller ? "ASSASSINO" : "INOCENTE",
           partners,
-          secret: secretsPool[idx % secretsPool.length],
-          alibi: alibisPool[idx % alibisPool.length],
+          accomplicePlan: isKiller && partners.length > 0 ? accomplicePlan : null,
+          accompliceRole,
+          location,
+          exactTime,
+          whyThere,
+          relation,
+          eventSecret,
+          contradiction,
           clues: {
-            0: ["Você recebeu seu personagem. Mantenha calma e observe os outros."],
+            0: [
+              `Janela crítica do caso: ${theme.timeWindow}. Revise seu horário antes de falar.`,
+              isKiller && partners.length > 0
+                ? `Modo 2 Assassinos ativo: seu cúmplice é ${partners.join(", ")}. Use o canal secreto com cautela.`
+                : "Observe quem evita citar a hora exata em que mudou de setor."
+            ],
             1: [
               isKiller
-                ? `Atenção: a arma usada foi "${weapon}". Não deixe ninguém ligar isso ao seu álibi.`
-                : `Você notou que ${players[(idx + 1) % players.length].name} parecia tenso(a) perto da cena.`
+                ? `Atenção: a arma usada foi "${weapon}". Se alguém perguntar do local, ligue a suspeita a ${locationsPool[(idx + 2) % locationsPool.length]}.`
+                : `Você notou que ${players[(idx + 1) % players.length].name} parecia tenso(a) perto de ${locationsPool[(idx + 1) % locationsPool.length]}.`
             ],
             2: [
               isKiller
-                ? `Seu motivo envolve: ${motive.toLowerCase()}. Se pressionado, culpe um álibi contraditório.`
-                : `Um detalhe aponta que o motivo envolve ${motive.toLowerCase()}.`
+                ? `Seu motivo envolve: ${motive.toLowerCase()}. Se pressionado sobre sua relação com ${theme.victim}, jogue dúvida sobre ${players[(idx + 2) % players.length].name}.`
+                : `Um detalhe aponta que o motivo envolve ${motive.toLowerCase()}, e a contradição de ${players[(idx + 1) % players.length].name} merece cobrança.`
             ],
-            3: ["Hora da votação final. Analise quem mais contradisse o próprio álibi."],
+            3: ["Hora da votação final. Cruze horários, motivos e quem mudou de versão."],
             4: ["A investigação terminou. Acompanhe a revelação do Narrador."]
           }
         };
       });
 
-      room.caseData = { theme, weapon, motive, killerIds: [...killerIds], dossiers };
+      room.caseData = { theme, weapon, motive, killerIds: [...killerIds], dossiers, accomplicePlan };
       room.status = "playing";
       room.stageIndex = 0;
       room.votes = {};
+      room.accompliceChat = [];
+      room.timer = { running: false, endsAt: null, remainingSec: 0 };
+      saveRoom(room);
+    }
+
+    function sendAccompliceMessage() {
+      const room = state.room;
+      const input = $("accompliceInput");
+      const text = (input.value || "").trim();
+      if (!room || !text) return;
+      const d = room.caseData?.dossiers?.[state.myId];
+      if (d?.role !== "ASSASSINO") return;
+
+      room.accompliceChat = room.accompliceChat || [];
+      room.accompliceChat.push({
+        sender: state.myName,
+        text,
+        at: Date.now()
+      });
+      input.value = "";
       saveRoom(room);
     }
 
@@ -560,13 +888,13 @@
       const stage = room.stageIndex;
 
       if (stage === 0) {
-        return `${theme.intro.replace("{victim}", theme.victim)}\n\nHoje há ${killers.length === 1 ? "1 assassino" : "2 assassinos"} entre os presentes. Todos os demais são inocentes — mas cada um tem um segredo próprio.`;
+        return `${theme.intro.replace("{victim}", theme.victim)}\n\nJanela do crime: ${theme.timeWindow}. Há ${killers.length === 1 ? "1 assassino" : "2 assassinos"} entre os presentes — cada um tem relação prévia com a vítima e um motivo para estar por perto.`;
       }
       if (stage === 1) {
-        return `A perícia inicial indica que ${theme.victim} foi atingido(a) por: ${weapon}. Peça para cada jogador comentar brevemente onde diz que estava.`;
+        return `A perícia inicial indica que ${theme.victim} foi atingido(a) por: ${weapon}. Peça para cada jogador dizer onde estava, a que horas e por que foi até lá.`;
       }
       if (stage === 2) {
-        return `As evidências apontam para o motivo: "${motive}". Agora as histórias não batem! Abram um debate livre de 3 minutos para confrontar álibis.`;
+        return `As evidências apontam para o motivo: "${motive}". Agora confrontem relações antigas, horários e versões que não fecham!`;
       }
       if (stage === 3) {
         return `O tempo acabou! Cada jogador deve votar secretamente pelo celular em quem acredita ser o culpado principal.`;
@@ -577,10 +905,10 @@
     function buildHostQuestions(room) {
       const { theme, motive } = room.caseData;
       return [
-        `Alguém pode confirmar o álibi de quem esteve perto de ${theme.victim}?`,
-        `Quem teria mais a perder com: "${motive}"?`,
-        "Houve alguma mudança na história de alguém entre o Ato I e agora?",
-        "Se você tivesse que apontar um único suspeito agora, quem seria e por quê?"
+        `Quem estava mais próximo de ${theme.timeWindow} e qual era a relação histórica com ${theme.victim}?`,
+        `Se há dois culpados, quem estaria cobrindo a rota de fuga de quem?`,
+        `Qual desculpa de "por que estava ali" soa mais forçada diante de "${motive}"?`,
+        "Alguém mudou o horário ou o cômodo em relação ao Ato I?"
       ];
     }
 
@@ -592,6 +920,9 @@
       $("screenPlayer").classList.toggle("hidden", !room || room.status !== "playing" || state.role !== "player");
 
       if (!room) return;
+      ensureTimerLoop();
+      updateTimerUI();
+
       const players = room.players || [];
 
       if (room.status === "lobby") {
@@ -623,6 +954,7 @@
           <p><strong>Assassino(s):</strong> ${killers.join(", ")}</p>
           <p><strong>Arma:</strong> ${room.caseData.weapon}</p>
           <p><strong>Motivo:</strong> ${room.caseData.motive}</p>
+          <p><strong>Janela:</strong> ${room.caseData.theme.timeWindow}</p>
         `;
         $("hostQuestions").innerHTML = buildHostQuestions(room).map(q => `<li>${q}</li>`).join("");
 
@@ -638,8 +970,10 @@
                 <strong>${p.name}</strong>
                 <span class="pill ${isKiller ? "killer" : "innocent"}">${d.role}</span>
               </div>
-              <div class="muted" style="margin-top:6px;"><strong>Álibi:</strong> ${d.alibi}</div>
-              <div class="muted" style="margin-top:4px;"><strong>Segredo:</strong> ${d.secret}</div>
+              <div class="muted" style="margin-top:6px;"><strong>Local/Hora:</strong> ${d.location} (${d.exactTime})</div>
+              <div class="muted" style="margin-top:4px;"><strong>Relação:</strong> ${d.relation}</div>
+              <div class="muted" style="margin-top:4px;"><strong>Motivo da ida:</strong> ${d.whyThere}</div>
+              <div class="muted" style="margin-top:4px;"><strong>Segredo:</strong> ${d.eventSecret}</div>
               <div class="muted" style="margin-top:6px;"><strong>Voto:</strong> ${votedName}</div>
             </div>
           `;
@@ -657,16 +991,31 @@
       $("playerRolePill").className = "pill " + (isKiller ? "killer" : "innocent");
 
       $("playerDossier").innerHTML = `
-        <p><strong>Seu Álibi:</strong> Você ${d.alibi}.</p>
-        <p><strong>Seu Segredo:</strong> Você ${d.secret}.</p>
-        ${isKiller && d.partners?.length ? `<p><strong>Cúmplice:</strong> ${d.partners.join(", ")}</p>` : ""}
+        <div class="dossier-item"><div class="lbl">Onde estava & hora</div>${d.location} • por volta das <strong>${d.exactTime}</strong></div>
+        <div class="dossier-item"><div class="lbl">Por que estava ali</div>Você ${d.whyThere}.</div>
+        <div class="dossier-item"><div class="lbl">Relação anterior</div>${d.relation}</div>
+        <div class="dossier-item"><div class="lbl">Acontecimento / Segredo</div>Você ${d.eventSecret}.</div>
+        <div class="dossier-item"><div class="lbl">Ponto de pressão</div>${d.contradiction}</div>
       `;
+
+      const showAccomplice = isKiller && d.partners && d.partners.length > 0;
+      $("accomplicePanel").classList.toggle("hidden", !showAccomplice);
+      if (showAccomplice) {
+        $("accomplicePartnerName").textContent = `Cúmplice: ${d.partners.join(", ")}`;
+        $("accomplicePlan").textContent = `${d.accompliceRole || ""} — ${d.accomplicePlan || ""}`;
+        const msgs = room.accompliceChat || [];
+        $("accompliceChatLog").innerHTML = msgs.length
+          ? msgs.map(m => `<div class="chat-msg"><strong>${m.sender}:</strong> ${m.text}</div>`).join("")
+          : `<div class="muted">Nenhuma mensagem combinada ainda.</div>`;
+      }
 
       const clues = [];
       for (let i = 0; i <= room.stageIndex; i++) {
         (d.clues[i] || []).forEach(c => clues.push(c));
       }
       $("playerClues").innerHTML = clues.map(c => `<li>${c}</li>`).join("");
+
+      loadNotes();
 
       $("voteCard").classList.toggle("hidden", room.stageIndex !== 3);
       if (room.stageIndex === 3) {
@@ -686,6 +1035,15 @@
     $("btnHostLeave").onclick = leaveRoom;
     $("btnPlayerLeave").onclick = leaveRoom;
     $("btnStart").onclick = startGame;
+    $("btnSendAccomplice").onclick = sendAccompliceMessage;
+    $("accompliceInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendAccompliceMessage();
+    });
+    $("btnTimer3m").onclick = () => setTimer(180);
+    $("btnTimer1m").onclick = () => setTimer(60);
+    $("btnTimerToggle").onclick = toggleTimer;
+    $("btnTimerReset").onclick = resetTimer;
+    $("playerNotes").addEventListener("input", saveNotes);
     $("themeSelect").onchange = (e) => {
       if (state.room && state.role === "host") {
         state.room.themeKey = e.target.value;
