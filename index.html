@@ -25,7 +25,7 @@
       min-height: 100vh;
       padding: 16px;
     }
-    .wrap { max-width: 1000px; margin: 0 auto; }
+    .wrap { max-width: 1060px; margin: 0 auto; }
     h1, h2, h3 { margin: 0 0 10px; }
     .muted { color: var(--muted); font-size: 0.92rem; }
     .card {
@@ -37,7 +37,7 @@
       box-shadow: 0 10px 28px rgba(0,0,0,0.28);
     }
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
     input, select, button, textarea {
       font: inherit;
       border-radius: 10px;
@@ -105,29 +105,25 @@
       padding: 14px 16px;
       border-radius: 8px;
       white-space: pre-line;
-      line-height: 1.6;
+      line-height: 1.62;
     }
-    .cue-list {
-      margin-top: 10px;
-      display: grid;
-      gap: 8px;
-    }
+    .cue-list { margin-top: 10px; display: grid; gap: 8px; }
     .cue-card {
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 11px 13px;
       font-size: 0.93rem;
-      line-height: 1.45;
+      line-height: 1.48;
     }
     .discovery-item {
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
-    .discovery-item.locked { opacity: 0.65; border-style: dashed; }
+    .discovery-item.locked { opacity: 0.72; border-style: dashed; }
     .dossier-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -176,6 +172,9 @@
       color: #8ee0b0;
       border: 1px solid var(--ok);
     }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 8px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 7px 6px; text-align: left; }
+    th { color: var(--accent); font-weight: 700; }
     ul { margin: 6px 0 0 18px; padding: 0; }
     li { margin-bottom: 6px; }
     .hidden { display: none; }
@@ -194,7 +193,7 @@
       <div class="row" style="justify-content:space-between;">
         <div>
           <h1>Mistério em Família v2</h1>
-          <div class="muted">Multiplayer com Narrador • 10 Temas • 1 ou 2 Assassinos • Roteiro & Fatos Concretos</div>
+          <div class="muted">Multiplayer com Narrador • 10 Temas (~30 min) • 1 ou 2 Assassinos • Roteiro Pré-Definido</div>
         </div>
         <span id="connStatus" class="pill">Conectando...</span>
       </div>
@@ -206,7 +205,7 @@
       <div class="grid-2" style="margin-top:10px;">
         <div class="card" style="margin:0;background:var(--panel-2);">
           <h3>Criar Sala (Narrador)</h3>
-          <p class="muted">Você conduz o roteiro em voz alta, controla o ritmo e guarda o gabarito final.</p>
+          <p class="muted">Você conduz o roteiro pré-definido em voz alta, controla o relógio e guarda o gabarito.</p>
           <div class="row">
             <input id="hostName" placeholder="Seu nome (Narrador)" value="Narrador" />
             <button id="btnCreate">Criar Sala</button>
@@ -241,7 +240,7 @@
       <div id="hostSettings" class="hidden" style="margin-top:14px;">
         <div class="grid-2">
           <div>
-            <label class="muted">Tema da Partida</label>
+            <label class="muted">Tema da Partida (~30 min)</label>
             <select id="themeSelect"></select>
           </div>
           <div>
@@ -270,7 +269,7 @@
           <div>
             <span class="pill">PAINEL DO NARRADOR</span>
             <h2 id="hostThemeTitle" style="margin-top:6px;"></h2>
-            <div class="muted">Etapa atual: <strong id="hostStageLabel"></strong> • Sala <span id="hostRoomCode"></span> • Votos: <strong id="hostVoteCount">0/0</strong></div>
+            <div class="muted">Etapa: <strong id="hostStageLabel"></strong> • Sala <span id="hostRoomCode"></span> • Votos: <strong id="hostVoteCount">0/0</strong></div>
           </div>
           <div class="row">
             <button id="btnPrevStage" class="secondary">Etapa Anterior</button>
@@ -296,14 +295,28 @@
         </div>
       </div>
 
-      <!-- ROTEIRO COMPLETO DO NARRADOR -->
+      <!-- BASTIDORES & RELÓGIO DE MESA -->
+      <div class="grid-2">
+        <div class="card">
+          <h3>Bastidores do Caso (Exclusivo do Narrador)</h3>
+          <div id="hostBackdrop" class="script-box"></div>
+          <div id="hostStageNote" class="muted" style="margin-top:8px;"></div>
+        </div>
+        <div class="card">
+          <h3>Relógio de Mesa (~30 min)</h3>
+          <div id="hostClockTable"></div>
+        </div>
+      </div>
+
+      <!-- ROTEIRO, ACAREAÇÕES E DESCOBERTAS -->
       <div class="grid-2">
         <div class="card">
           <h3>Roteiro de Palco (Ler em Voz Alta)</h3>
           <div id="hostScript" class="script-box"></div>
           <div id="hostStagePrompts" class="cue-list"></div>
+          <div id="hostFaceoffs" class="cue-list"></div>
           <div id="revealControls" class="hidden" style="margin-top:12px;">
-            <div class="muted" style="margin-bottom:6px;">Revelação progressiva no final:</div>
+            <div class="muted" style="margin-bottom:6px;">Revelação progressiva em 4 tempos:</div>
             <div class="row">
               <button id="btnRevStep1" class="secondary">1. Descoberta</button>
               <button id="btnRevStep2" class="secondary">2. Arma/Motivo</button>
@@ -314,13 +327,13 @@
         </div>
 
         <div class="card">
-          <h3>Descobertas da Cena (Liberar para a Mesa)</h3>
-          <div class="muted" style="margin-bottom:8px;">Fatos concretos e ambíguos para provocar debate entre todos.</div>
+          <h3>Descobertas da Cena (Lotes 1 e 2)</h3>
+          <div class="muted" style="margin-bottom:8px;">Cada item traz o fato concreto, a explicação do Narrador e a pergunta de pressão.</div>
           <div id="hostDiscoveries"></div>
         </div>
       </div>
 
-      <!-- GABARITO RESERVADO DO NARRADOR -->
+      <!-- GABARITO -->
       <div class="grid-2">
         <div class="card">
           <h3>Gabarito do Caso (Não Ler Antes da Revelação)</h3>
@@ -332,7 +345,7 @@
         </div>
       </div>
 
-      <!-- CONTROLE DE FALA E VOTOS -->
+      <!-- JOGADORES, FALA E VOTOS -->
       <div class="card">
         <h3>Suspeitos, Dossiês, Controle de Fala e Votos</h3>
         <div id="hostPlayersTable" class="grid-2"></div>
@@ -345,7 +358,7 @@
         <div class="row" style="justify-content:space-between;">
           <div>
             <h2 id="playerNameTitle"></h2>
-            <div class="muted">Etapa atual: <strong id="playerStageLabel"></strong> • Sala <span id="playerRoomCode"></span></div>
+            <div class="muted">Etapa: <strong id="playerStageLabel"></strong> • Sala <span id="playerRoomCode"></span></div>
           </div>
           <div class="row">
             <span id="playerTimerDisplay" class="timer-badge hidden">00:00</span>
@@ -452,6 +465,22 @@
   <script>
     const SESSION_KEY = "misterio_v2_session";
 
+    const STAGES = [
+      "Prólogo",
+      "Ato I — Lote 1",
+      "Ato II — Lote 2 & Acareações",
+      "Ato III — Votação",
+      "Revelação Final"
+    ];
+
+    const TABLE_CLOCK = [
+      ["Prólogo", "3 min", "Ambientação, regra da mesa e apresentações com vínculo."],
+      ["Ato I", "6 min", "Local, hora e motivo da ida + Descobertas 1 a 3."],
+      ["Ato II", "11 min", "Descobertas 4 a 6 + 2 acareações guiadas."],
+      ["Ato III", "5 min", "Alegações curtas (20s) + voto secreto no celular."],
+      ["Revelação", "5 min", "4 tempos + autópsia das viradas do debate."]
+    ];
+
     const THEMES = {
       blackwood: {
         name: "Mansão Blackwood",
@@ -461,7 +490,34 @@
         locations: ["Biblioteca dos fundos", "Jardim de inverno", "Copa da cozinha", "Escadaria do mezanino", "Adega de vinhos", "Varanda coberta"],
         weapons: ["Chá de Ervas com Acônito", "Castiçal de Bronze", "Tesoura de Poda"],
         motives: ["Revisão do testamento", "Dívidas do cassino da família", "Chantagem sobre um escândalo antigo"],
-        intro: "Chove forte sobre a Mansão Blackwood. Após o brinde da meia-noite, {victim} é encontrado sem vida no escritório, com as portas trancadas por dentro."
+        intro: "Chove forte sobre a Mansão Blackwood. Após cinco anos sem se falar, vocês atenderam ao chamado de {victim}. O brinde da meia-noite nunca aconteceu: ele foi encontrado sem vida no escritório, com as portas trancadas por dentro.",
+        backdrop: "A família Blackwood não se reunia há cinco anos. Arthur convocou o jantar para revisar o testamento e exigir auditoria nas contas ligadas à mansão (empréstimos, transferências e cláusula fiscal). O escritório estava trancado por dentro, mas o relógio da lareira parou às 23h48 e a janela dos fundos tinha o trinco destravado por baixo.",
+        stageNotes: {
+          0: "Leia pausadamente. Peça nome, papel na família e uma lembrança real com Arthur.",
+          1: "Exija cômodo + horário + motivo da ida. Não aceite 'só passei para ver'.",
+          2: "Suba o tom: abra o Lote 2 e conduza as 2 acareações com o cronômetro.",
+          3: "20 segundos por pessoa antes do voto secreto. Aguarde todos votarem.",
+          4: "Siga a ordem 1 → 2 → 3 → 4 sem pular etapas."
+        },
+        scripts: {
+          0: "Fala do Narrador: \"Boa noite. Antes de abrir a perícia, cada um vai se apresentar em uma frase e dizer qual é o seu vínculo real com Arthur — e qual foi a última coisa que ele exigiu de você.\"",
+          1: "Fala do Narrador: \"A janela crítica é entre 23h45 e 00h10. Um por um, digam onde estavam, por volta de que horas e o que justificava a presença naquele setor.\"",
+          2: "Fala do Narrador: \"As versões isoladas parecem aceitáveis até encostarem umas nas outras. Vamos abrir o Lote 2 e testar onde a linha do tempo quebra.\"",
+          3: "Fala do Narrador: \"Encerramos o interrogatório. Cada um tem 20 segundos para apontar o principal suspeito e a falha da versão dele — depois registrem o voto no celular.\"",
+          4: "Fala do Narrador: \"Hora da verdade. Vamos conduzir a revelação em 4 tempos.\""
+        },
+        discoveries: [
+          { phase: "Lote 1 • Antes", title: "A chave reserva do escritório", text: "A cópia da chave do escritório estava fora do gancho da governanta antes da meia-noite.", narratorContext: "Portas trancadas por dentro costumam esconder encenação. O gancho só fica visível para quem circula pelo corredor de serviço.", question: "Quem estava perto do mezanino ou da copa explica por que essa chave saiu do lugar?", unlocked: false },
+          { phase: "Lote 1 • Na hora", title: "O chá fora da bandeja", text: "A xícara com resíduo de chá de ervas não pertencia ao serviço original servido no salão.", narratorContext: "Mostra preparo fora do fluxo normal da casa, mas ainda não prova quem levou a xícara ao escritório.", question: "Quem tinha familiaridade com a copa entre 23h45 e 00h10?", unlocked: false },
+          { phase: "Lote 1 • Noite", title: "Relógio parado e folha rasgada", text: "O relógio da lareira parou às 23h48 e uma folha rasgada da revisão do testamento foi achada na lixeira do hall.", narratorContext: "Cria atrito direto entre quem ouviu o sino e quem diz ter saído cedo.", question: "Esse documento pesa mais contra quem queria travar o testamento ou esconder cobrança?", unlocked: false },
+          { phase: "Lote 2 • Virada", title: "Sobreposição na planta", text: "Registros de passagem indicam movimentação quase simultânea entre dois setores vizinhos.", narratorContext: "Acione o cronômetro de 3 min para debate livre sobre atalhos e cobertura.", question: "Quem precisou de um atalho — ou de um cúmplice — para cobrir dois pontos?", unlocked: false },
+          { phase: "Lote 2 • Contra-prova", title: "Guardanapo chamuscado", text: "Um guardanapo no escritório traz parte de um ramal interno e a palavra 'agora'.", narratorContext: "Pode ser combinado entre cúmplices, chantagem antiga ou ligação inocente abafada.", question: "Alguém pediu para falar com Arthur em particular logo após o jantar?", unlocked: false },
+          { phase: "Lote 2 • Fechamento", title: "Trinco da janela dos fundos", text: "A janela dos fundos estava destravada por baixo, com marcas recentes de barro na soleira interna.", narratorContext: "Se o culpado saiu por ali, o 'quarto trancado' foi só fumaça.", question: "Quem tinha interesse em fazer todos acreditarem que ninguém saiu do escritório?", unlocked: false }
+        ],
+        faceoffs: [
+          "Acareação 1 (Horário): \"Vocês dois têm relógios diferentes na cabeça: qual detalhe do ambiente prova onde você estava?\"",
+          "Acareação 2 (Interesse): \"Se o culpado queria travar a auditoria, por que a sua história encaixa tão bem na dúvida?\""
+        ]
       },
       expresso: {
         name: "Expresso da Meia-Noite",
@@ -471,7 +527,34 @@
         locations: ["Cabine 4B", "Passarela entre vagões", "Bar do maquinista", "Toilette do vagão-leito", "Compartimento de bagagens", "Janela panorâmica"],
         weapons: ["Injeção de Sedativo", "Abre-Cartas de Prata", "Lenço de Seda"],
         motives: ["Roubo de um dossiê confidencial", "Vingança por um erro médico", "Encobrir um desvio de fundos"],
-        intro: "Uma avalanche bloqueia os trilhos nos Alpes. No vagão-restaurante, {victim} cai sobre a mesa logo após apagar as luzes."
+        intro: "Uma avalanche bloqueou os trilhos nos Alpes e o freio de emergência travou o Expresso da Meia-Noite. A Dra. Helena Vasconcelos caiu sobre a mesa do vagão-restaurante quando as luzes voltaram.",
+        backdrop: "A avalanche fechou o túnel atrás do trem às 00h15. Helena ia entregar um laudo ao comissário na próxima estação. O vagão-restaurante ficou no escuro por 50 segundos e o lacre da porta corta-fogo entre o vagão 4 e o vagão-leito foi rompido por dentro do vagão 4.",
+        stageNotes: {
+          0: "Peça nome, vagão de origem e qual assunto ligava o passageiro a Helena.",
+          1: "Cobre vagão, horário exato e quem confirma a travessia antes da parada.",
+          2: "Use a geografia do trem (corredor estreito, portas travadas) nas 2 acareações.",
+          3: "20 segundos por passageiro antes do voto secreto.",
+          4: "Revele em 4 tempos ligando o laudo, a frenagem e o(s) culpado(s)."
+        },
+        scripts: {
+          0: "Fala do Narrador: \"Ninguém desce até a equipe de resgate abrir a via. Antes de ler o manifesto de bordo, cada um diz quem é, em qual vagão tinha assento e o vínculo com Helena.\"",
+          1: "Fala do Narrador: \"Na frenagem brusca, as travas isolaram os grupos. Digam em qual vagão estavam entre 00h20 e 00h45, o que foram fazer lá e quem confirma.\"",
+          2: "Fala do Narrador: \"O condutor conferiu o painel: entre 00h28 e 00h34 o trem soluçou três vezes. Vamos abrir o Lote 2 e cruzar quem diz ter estado em dois lugares.\"",
+          3: "Fala do Narrador: \"O trem segue parado no escuro. 20 segundos para apontar o culpado e a falha de deslocamento — depois votem no celular.\"",
+          4: "Fala do Narrador: \"Vamos reconstituir a noite nos Alpes em 4 tempos.\""
+        },
+        discoveries: [
+          { phase: "Lote 1 • Antes", title: "Lacre da porta corta-fogo", text: "O lacre entre o vagão-restaurante e o vagão-leito apareceu rompido antes do apagão.", narratorContext: "A travessia exigiu romper um selo visível, não arrombar fechadura.", question: "Quem precisou cruzar entre os vagões antes do corte de luz?", unlocked: false },
+          { phase: "Lote 1 • Na hora", title: "Frasco no carrinho de chá", text: "Um frasco fora do inventário do bar foi achado sob o guardanapo da mesa 6.", narratorContext: "Mostra acesso ao serviço de bordo, sem provar quem deixou o item ali.", question: "Quem circulou perto do carrinho durante a parada?", unlocked: false },
+          { phase: "Lote 1 • Frenagem", title: "Ticket de troca de cabine", text: "Um bilhete de troca de cabine rasgado foi recolhido na lixeira da passarela.", narratorContext: "Alguém tentou mudar de posição antes da frenagem.", question: "Por que alguém quis sair da cabine original antes das 00h45?", unlocked: false },
+          { phase: "Lote 2 • Virada", title: "Registro do interfone", text: "Uma chamada interna partiu da cabine 4B dois minutos antes do blecaute.", narratorContext: "O ocupante oficial nega ter tocado no aparelho; abra 3 min de debate.", question: "Quem mais tinha acesso ou motivo para acionar a cabine 4B?", unlocked: false },
+          { phase: "Lote 2 • Contra-prova", title: "Pasta sem a folha final", text: "A pasta de Helena estava aberta; faltava a última folha, mas o envelope lacrado ficou intacto.", narratorContext: "Pode indicar desvio de foco ou quem já tinha cópia.", question: "Se o laudo era o alvo, por que o envelope não foi levado?", unlocked: false },
+          { phase: "Lote 2 • Fechamento", title: "Fuligem na barra do casaco", text: "Resíduo do freio de emergência apareceu em um casaco fora do cabideiro do vagão 4.", narratorContext: "Liga quem saiu à passarela logo após o impacto.", question: "Quem explica esse casaco fora do lugar?", unlocked: false }
+        ],
+        faceoffs: [
+          "Acareação 1 (Travessia): \"Quem passou primeiro pela porta corta-fogo e por que ela não bateu atrás de você?\"",
+          "Acareação 2 (Laudo): \"Se o envelope ficou intacto, quem tinha interesse em fazer parecer um roubo comum?\""
+        ]
       },
       museu: {
         name: "Gala no Museu Imperial",
@@ -481,7 +564,28 @@
         locations: ["Sala de esculturas", "Corredor de segurança", "Terraço do café", "Arquivo fotográfico", "Hall da bilheteria", "Sala de restauro"],
         weapons: ["Estilete de Restauração", "Taça Envenenada", "Cabo de Microfone"],
         motives: ["Substituição de obra por falsificação", "Leilão ilegal de relíquias", "Demissão iminente com ameaças"],
-        intro: "Durante o encerramento do leilão beneficente, um blecaute de 40 segundos precede a queda de {victim} diante do cofre principal."
+        intro: "Durante o encerramento do leilão beneficente, um blecaute de 40 segundos precede a queda de {victim} diante do cofre principal.",
+        backdrop: "Henrique ia anunciar a suspensão do catálogo antes do brinde. O blecaute cortou apenas o setor leste; o cofre não foi violado, mas o sensor de peso da vitrine acusou troca rápida de etiqueta.",
+        stageNotes: { 0: "Peça nome, convite/cargo e relação com a curadoria.", 1: "Exija sala, horário e motivo fora do salão principal.", 2: "Cruze quem conhecia o protocolo do blecaute nas 2 acareações.", 3: "20s por pessoa antes do voto.", 4: "Siga 1 → 2 → 3 → 4." },
+        scripts: {
+          0: "Fala do Narrador: \"As portas do museu estão seladas. Apresentem-se e digam qual era o interesse de vocês no leilão de Henrique.\"",
+          1: "Fala do Narrador: \"Entre 22h50 e 23h15, onde cada um estava e por que deixou o salão do cofre?\"",
+          2: "Fala do Narrador: \"O blecaute durou 40 segundos — tempo curto demais para improviso. Vamos ao Lote 2.\"",
+          3: "Fala do Narrador: \"20 segundos para apontar o culpado e a falha no catálogo. Votem no celular.\"",
+          4: "Fala do Narrador: \"Revelação da Gala no Museu Imperial em 4 tempos.\""
+        },
+        discoveries: [
+          { phase: "Lote 1 • Antes", title: "Etiqueta duplicada no arquivo", text: "Uma etiqueta de catalogação idêntica à da obra central foi impressa 20 minutos antes.", narratorContext: "Alguém preparou a troca com antecedência.", question: "Quem tinha acesso ao arquivo fotográfico ou à sala de restauro?", unlocked: false },
+          { phase: "Lote 1 • Na hora", title: "Chave do disjuntor auxiliar", text: "A chave do quadro leste não estava na caixa do plantonista.", narratorContext: "Mostra familiaridade com a planta elétrica do museu.", question: "Quem sabia onde desligar apenas o setor leste?", unlocked: false },
+          { phase: "Lote 1 • Noite", title: "Taça fora da bandeja do café", text: "Uma taça com resíduo foi deixada na soleira do corredor de segurança.", narratorContext: "Indica deslocamento rápido durante o evento.", question: "Quem saiu do terraço ou da bilheteria nesse intervalo?", unlocked: false },
+          { phase: "Lote 2 • Virada", title: "Cartão de visitante reativado", text: "Um crachá temporário registrou passagem após o fechamento oficial.", narratorContext: "Abra 3 min de debate sobre quem cobriu a entrada.", question: "Como um crachá vencido abriu o corredor?", unlocked: false },
+          { phase: "Lote 2 • Contra-prova", title: "Laudo de autenticidade rasgado", text: "Metade do parecer técnico foi achada na sala de restauro.", narratorContext: "Pode incriminar quem temia a denúncia ou quem tentou esconder o erro.", question: "Quem ganhava mais com o silêncio de Henrique?", unlocked: false },
+          { phase: "Lote 2 • Fechamento", title: "Marca de sola no tapete técnico", text: "Um rastro úmido liga a saída de serviço ao hall da bilheteria.", narratorContext: "Fecha o cerco sobre quem deixou o prédio cedo.", question: "Quem alegou ter ficado seco o tempo todo?", unlocked: false }
+        ],
+        faceoffs: [
+          "Acareação 1 (Blecaute): \"Em 40 segundos de escuro, qual dos dois teve tempo de chegar ao cofre?\"",
+          "Acareação 2 (Réplica): \"Por que a etiqueta trocada importa mais que o dinheiro do cofre?\""
+        ]
       },
       iate: {
         name: "Iate Solaris",
@@ -491,7 +595,28 @@
         locations: ["Casa de máquinas", "Cabine do capitão", "Ponte de comando", "Área da churrasqueira", "Despensa seca", "Plataforma de popa"],
         weapons: ["Sinalizador Modificado", "Garrafa de Rum Adulterada", "Gancho de Ancoragem"],
         motives: ["Quebra de sociedade bilionária", "Seguro de vida fraudulento", "Segredo sobre o naufrágio anterior"],
-        intro: "Longe da costa, o rádio do Iate Solaris para de responder. {victim} é achado no convés inferior antes do amanhecer."
+        intro: "Longe da costa, o rádio do Iate Solaris para de responder. {victim} é achado no convés inferior antes do amanhecer.",
+        backdrop: "O iate navegava em piloto automático quando o rádio perdeu potência. O combustível caiu mais rápido que o previsto e a plataforma de popa tinha o cabo molhado.",
+        stageNotes: { 0: "Peça nome, função a bordo e vínculo com Marcos.", 1: "Exija convés, horário e motivo da ronda.", 2: "Cruze rota, combustível e rádio nas 2 acareações.", 3: "20s por pessoa antes do voto.", 4: "Siga 1 → 2 → 3 → 4." },
+        scripts: {
+          0: "Fala do Narrador: \"Sem costa à vista, todos ficam a bordo. Apresentem-se e digam o que os ligava a Marcos.\"",
+          1: "Fala do Narrador: \"Entre 03h10 e 03h40, em qual convés vocês estavam e por quê?\"",
+          2: "Fala do Narrador: \"O diário de bordo não bate com o consumo. Vamos ao Lote 2.\"",
+          3: "Fala do Narrador: \"20 segundos para apontar o culpado e a falha náutica. Votem.\"",
+          4: "Fala do Narrador: \"Revelação do Iate Solaris em 4 tempos.\""
+        },
+        discoveries: [
+          { phase: "Lote 1 • Antes", title: "Rádio desligado no disjuntor", text: "O rádio foi desligado manualmente, não por tempestade.", narratorContext: "Impediu pedido de socorro imediato.", question: "Quem passou pela ponte de comando antes das 03h10?", unlocked: false },
+          { phase: "Lote 1 • Na hora", title: "Garrafa lacrada violada", text: "Uma garrafa de reserva apareceu aberta na despensa seca.", narratorContext: "Mostra acesso ao estoque privado.", question: "Quem circulou pela área de serviço na madrugada?", unlocked: false },
+          { phase: "Lote 1 • Noite", title: "Cabo úmido na popa", text: "O cabo da plataforma de popa foi solto e recolhido.", narratorContext: "Pode indicar tentativa de fuga ou sinalização.", question: "Quem justificou o barulho perto da água?", unlocked: false },
+          { phase: "Lote 2 • Virada", title: "Desvio de 6 graus no rumo", text: "O piloto automático foi alterado por 14 minutos.", narratorContext: "Abra 3 min de debate sobre quem conhece o painel.", question: "Por que o barco mudou de rota sem ordem?", unlocked: false },
+          { phase: "Lote 2 • Contra-prova", title: "Envelope impermeável rasgado", text: "Um envelope com borda úmida foi achado na casa de máquinas.", narratorContext: "Liga o documento ao calor do motor.", question: "Quem tinha motivo para destruir o extrato?", unlocked: false },
+          { phase: "Lote 2 • Fechamento", title: "Sinalizador ausente do cofre", text: "Falta um sinalizador no armário de emergência.", narratorContext: "Item de alto risco a bordo.", question: "Onde foi parar o sinalizador?", unlocked: false }
+        ],
+        faceoffs: [
+          "Acareação 1 (Rumo): \"Quem alterou o rumo e por que o outro não percebeu?\"",
+          "Acareação 2 (Seguro): \"A morte beneficia mais a apólice ou o silêncio sobre o naufrágio?\""
+        ]
       },
       polar: {
         name: "Estação Polar Aurora",
@@ -501,7 +626,28 @@
         locations: ["Módulo de geradores", "Refeitório da equipe", "Estufa de amostras", "Corredor de despressurização", "Sala de rádio", "Beliche do setor norte"],
         weapons: ["Ferramenta de Gelo", "Válvula de Oxigênio Sabotada", "Composto Químico no Café"],
         motives: ["Falsificação de dados da pesquisa", "Corte de financiamento da expedição", "Vazamento de segredo industrial"],
-        intro: "Uma nevasca severa isola a Estação Polar Aurora por dias. Na manhã seguinte, {victim} é encontrado sem vida no laboratório térmico."
+        intro: "Uma nevasca severa isola a Estação Polar Aurora por dias. Na manhã seguinte, {victim} é encontrado sem vida no laboratório térmico.",
+        backdrop: "A estação opera com cotas rígidas de energia e oxigênio. O bloqueio do satélite impediu o envio do relatório trimestral, e o registro da câmara térmica mostra abertura fora do turno.",
+        stageNotes: { 0: "Peça nome, função científica e relação com Eduardo.", 1: "Exija módulo, horário e motivo da saída.", 2: "Cruze turnos e bloqueio do satélite nas 2 acareações.", 3: "20s por pessoa antes do voto.", 4: "Siga 1 → 2 → 3 → 4." },
+        scripts: {
+          0: "Fala do Narrador: \"O vento cobre as antenas. Apresentem-se e digam qual era o papel de vocês na expedição de Eduardo.\"",
+          1: "Fala do Narrador: \"Entre 01h30 e 02h00, em qual módulo estavam e por quê?\"",
+          2: "Fala do Narrador: \"A telemetria aponta falha humana. Vamos ao Lote 2.\"",
+          3: "Fala do Narrador: \"20 segundos para apontar o culpado e a falha de protocolo. Votem.\"",
+          4: "Fala do Narrador: \"Revelação da Estação Polar Aurora em 4 tempos.\""
+        },
+        discoveries: [
+          { phase: "Lote 1 • Antes", title: "Senha do satélite revogada", text: "O bloqueio partiu do terminal do laboratório às 01h12.", narratorContext: "Impediu o envio dos dados.", question: "Quem sabia que o relatório seria travado?", unlocked: false },
+          { phase: "Lote 1 • Na hora", title: "Válvula com folga anormal", text: "Uma válvula secundária perdeu pressão no corredor norte.", narratorContext: "Exige ferramenta específica.", question: "Quem esteve no módulo de geradores?", unlocked: false },
+          { phase: "Lote 1 • Noite", title: "Caneca térmica no refeitório", text: "Uma caneca com resíduo químico ficou ao lado do log.", narratorContext: "Pode ser contaminação ou descuido.", question: "Quem preparou o café da madrugada?", unlocked: false },
+          { phase: "Lote 2 • Virada", title: "Dupla abertura na escotilha", text: "A escotilha abriu e fechou em 90 segundos.", narratorContext: "Abra 3 min de debate sobre o turno.", question: "Quem entrou sem registrar no painel?", unlocked: false },
+          { phase: "Lote 2 • Contra-prova", title: "HD externo desconectado", text: "O backup foi puxado à força antes do alarme.", narratorContext: "Liga o crime ao financiamento.", question: "Quem precisava dos dados brutos?", unlocked: false },
+          { phase: "Lote 2 • Fechamento", title: "Pegada de bota na estufa", text: "Restos de gelo úmido marcaram a entrada da estufa.", narratorContext: "Contradiz quem disse não sair do setor.", question: "Quem explica o gelo no piso?", unlocked: false }
+        ],
+        faceoffs: [
+          "Acareação 1 (Turno): \"Como os dois cobriram o mesmo setor em horários diferentes?\"",
+          "Acareação 2 (Dados): \"O bloqueio do satélite foi defesa da ciência ou encobrimento?\""
+        ]
       },
       teatro: {
         name: "Bastidores do Teatro Municipal",
@@ -511,7 +657,28 @@
         locations: ["Urdidura do palco", "Sala de figurino", "Cabine de som", "Escada de incêndio", "Camarim principal", "Coxias da esquerda"],
         weapons: ["Peso de Cortina de Ferro", "Agulha de Figurino com Veneno", "Cordão de Iluminação"],
         motives: ["Corte repentino de papel principal", "Plágio do roteiro premiado", "Dívidas ocultas da produtora"],
-        intro: "Na noite de estreia, os aplausos se calam quando as luzes voltam no camarim e revelam o corpo de {victim} antes do bis."
+        intro: "Na noite de estreia, os aplausos se calam quando as luzes voltam no camarim e revelam o corpo de {victim} antes do bis.",
+        backdrop: "A troca de elenco no segundo ato gerou revolta nos bastidores. A vara de iluminação foi solta sem deixa, e o camarim principal tinha a porta encostada.",
+        stageNotes: { 0: "Peça nome, função no espetáculo e vínculo com Otávio.", 1: "Exija coxia/sala, horário e deixa.", 2: "Cruze trocas de figurino e som nas 2 acareações.", 3: "20s por pessoa antes do voto.", 4: "Siga 1 → 2 → 3 → 4." },
+        scripts: {
+          0: "Fala do Narrador: \"O pano desceu. Apresentem-se e digam o que Otávio prometeu — ou tirou — de vocês.\"",
+          1: "Fala do Narrador: \"Entre 22h15 e 22h40, onde cada um estava durante o ato?\"",
+          2: "Fala do Narrador: \"A deixa falhou, mas o rastro ficou. Vamos ao Lote 2.\"",
+          3: "Fala do Narrador: \"20 segundos para apontar o culpado e a falha de cena. Votem.\"",
+          4: "Fala do Narrador: \"Revelação dos Bastidores do Teatro em 4 tempos.\""
+        },
+        discoveries: [
+          { phase: "Lote 1 • Antes", title: "Roteiro riscado a vermelho", text: "A fala final do segundo ato foi cortada na cabine de som.", narratorContext: "Alterou o tempo do espetáculo.", question: "Quem mexeu no roteiro antes da estreia?", unlocked: false },
+          { phase: "Lote 1 • Na hora", title: "Trava de contrapeso solta", text: "O pino de segurança da urdidura ficou sobre a mesa.", narratorContext: "Risco direto no palco.", question: "Quem subiu ou teve acesso ao controle?", unlocked: false },
+          { phase: "Lote 1 • Noite", title: "Alfinete no forro do casaco", text: "Um alfinete fora do padrão foi achado no camarim.", narratorContext: "Liga figurino ao incidente.", question: "Quem esteve no camarim antes do bis?", unlocked: false },
+          { phase: "Lote 2 • Virada", title: "Áudio gravado no console", text: "O microfone captou uma discussão abafada às 22h28.", narratorContext: "Abra 3 min de debate sobre a voz.", question: "Quem discutiu com Otávio no intervalo?", unlocked: false },
+          { phase: "Lote 2 • Contra-prova", title: "Contrato da produtora rasgado", text: "Folhas do patrocínio apareceram na escada de incêndio.", narratorContext: "Aponta dívida oculta.", question: "Quem temia a quebra do contrato?", unlocked: false },
+          { phase: "Lote 2 • Fechamento", title: "Porta corta-fogo destravada", text: "A saída lateral ficou aberta após o apagão.", narratorContext: "Permitiu saída sem passar pelo hall.", question: "Quem saiu pela lateral?", unlocked: false }
+        ],
+        faceoffs: [
+          "Acareação 1 (Deixa): \"Quem deu a deixa errada e por que o outro não cobriu?\"",
+          "Acareação 2 (Elenco): \"A troca de papel foi motivo suficiente para o crime?\""
+        ]
       },
       vinicola: {
         name: "Vinícola Monte Claro",
@@ -521,7 +688,28 @@
         locations: ["Galpão de barris", "Mirante dos parreirais", "Sala de degustação", "Escritório da fazenda", "Cozinha externa", "Porão antigo"],
         weapons: ["Rolha/Saca-rolhas de Aço", "Garrafa Reserva Adulterada", "Barra de Barril de Carvalho"],
         motives: ["Venda secreta das terras da família", "Sabotagem da safra premiada", "Herança contestada por parentes"],
-        intro: "Durante a festa da colheita, o cheiro de vinho derramado conduz os convidados até a adega subterrânea, onde {victim} caiu em silêncio."
+        intro: "Durante a festa da colheita, o cheiro de vinho derramado conduz os convidados até a adega subterrânea, onde {victim} caiu em silêncio.",
+        backdrop: "Beatriz controlava a venda das terras e a safra reserva. Um barril da cave apresentou vazamento fora do padrão, e o livro-caixa não estava no cofre.",
+        stageNotes: { 0: "Peça nome, papel na vinícola e vínculo com Beatriz.", 1: "Exija setor, horário e motivo.", 2: "Cruze barris e procuração nas 2 acareações.", 3: "20s por pessoa antes do voto.", 4: "Siga 1 → 2 → 3 → 4." },
+        scripts: {
+          0: "Fala do Narrador: \"A festa acabou na adega. Apresentem-se e digam o que esperavam de Beatriz.\"",
+          1: "Fala do Narrador: \"Entre 21h40 e 22h05, onde cada um estava na propriedade?\"",
+          2: "Fala do Narrador: \"O vinho derramado esconde mais que o chão. Vamos ao Lote 2.\"",
+          3: "Fala do Narrador: \"20 segundos para apontar o culpado. Votem no celular.\"",
+          4: "Fala do Narrador: \"Revelação da Vinícola Monte Claro em 4 tempos.\""
+        },
+        discoveries: [
+          { phase: "Lote 1 • Antes", title: "Lacre do barril 14 rompido", text: "O lacre da safra especial foi violado antes da degustação.", narratorContext: "Indica acesso prévio à cave.", question: "Quem desceu ao galpão antes das 21h40?", unlocked: false },
+          { phase: "Lote 1 • Na hora", title: "Taça separada no balcão", text: "Uma taça com resíduo amargo ficou isolada.", narratorContext: "Diferente das demais da mesa.", question: "Quem serviu a última rodada?", unlocked: false },
+          { phase: "Lote 1 • Noite", title: "Chave do escritório na cozinha", text: "A chave do escritório apareceu sobre a pia externa.", narratorContext: "Quebra a rotina da casa.", question: "Quem esteve na cozinha externa?", unlocked: false },
+          { phase: "Lote 2 • Virada", title: "Rastro de vinho até o mirante", text: "Respingos secos levaram até a escada do mirante.", narratorContext: "Abra 3 min de debate.", question: "Quem subiu ao mirante com pressa?", unlocked: false },
+          { phase: "Lote 2 • Contra-prova", title: "Procuração sem assinatura final", text: "O documento ficou pela metade sobre a mesa.", narratorContext: "Mostra disputa aberta pela terra.", question: "Quem perdia com a procuração?", unlocked: false },
+          { phase: "Lote 2 • Fechamento", title: "Lanterna de bolso esquecida", text: "Uma lanterna ligada foi achada no porão antigo.", narratorContext: "Alguém vasculhou o fundo da adega.", question: "De quem é a lanterna?", unlocked: false }
+        ],
+        faceoffs: [
+          "Acareação 1 (Cave): \"Quem desceu primeiro e por que o outro não ouviu passos?\"",
+          "Acareação 2 (Terra): \"A venda das terras pesa mais que a safra?\""
+        ]
       },
       clinica: {
         name: "Clínica Santa Clara",
@@ -531,7 +719,28 @@
         locations: ["Posto de enfermagem", "Farmácia interna", "Sala de repouso", "Elevador de serviço", "Recepção do 3º andar", "Copa noturna"],
         weapons: ["Seringa de Anestésico", "Bisturi Descartável", "Frasco de Solução Trocado"],
         motives: ["Encobrir prontuário alterado", "Briga pela diretoria da clínica", "Processo sigiloso prestes a vazar"],
-        intro: "Um apagão atinge o último andar da Clínica Santa Clara às 2h da madrugada. Quando o gerador liga, {victim} não está mais vivo."
+        intro: "Um apagão atinge o último andar da Clínica Santa Clara às 2h da madrugada. Quando o gerador liga, {victim} não está mais vivo.",
+        backdrop: "O prontuário original estava sob sigilo. Durante o apagão, o elevador de serviço registrou chamada interna e a farmácia teve saída de insumo.",
+        stageNotes: { 0: "Peça nome, vínculo com a clínica e relação com Ricardo.", 1: "Exija andar/sala, horário e motivo.", 2: "Cruze plantão e prontuário nas 2 acareações.", 3: "20s por pessoa antes do voto.", 4: "Siga 1 → 2 → 3 → 4." },
+        scripts: {
+          0: "Fala do Narrador: \"O 3º andar está isolado. Apresentem-se e digam o que os ligava a Ricardo.\"",
+          1: "Fala do Narrador: \"Entre 01h55 e 02h20, onde cada um estava e por quê?\"",
+          2: "Fala do Narrador: \"Os registros do plantão não fecham. Vamos ao Lote 2.\"",
+          3: "Fala do Narrador: \"20 segundos para apontar o culpado. Votem.\"",
+          4: "Fala do Narrador: \"Revelação da Clínica Santa Clara em 4 tempos.\""
+        },
+        discoveries: [
+          { phase: "Lote 1 • Antes", title: "Log da farmácia sem assinatura", text: "Um frasco foi retirado sem baixa no sistema.", narratorContext: "Exige credencial ou atalho.", question: "Quem acessou a farmácia antes das 02h?", unlocked: false },
+          { phase: "Lote 1 • Na hora", title: "Elevador de serviço parado", text: "O elevador ficou travado entre o 2º e o 3º andar.", narratorContext: "Bloqueou rota comum.", question: "Quem chamou o elevador de serviço?", unlocked: false },
+          { phase: "Lote 1 • Noite", title: "Crachá esquecido na copa", text: "Um crachá ficou sobre a bancada da copa.", narratorContext: "Indica pressa na saída.", question: "Quem esteve na copa noturna?", unlocked: false },
+          { phase: "Lote 2 • Virada", title: "Pasta rasgada no incinerador", text: "Restos de capa de prontuário apareceram no cesto.", narratorContext: "Abra 3 min de debate.", question: "Quem tinha interesse em sumir com o prontuário?", unlocked: false },
+          { phase: "Lote 2 • Contra-prova", title: "Chamada externa às 02h04", text: "O ramal da recepção registrou ligação curta.", narratorContext: "Pode ser aviso ou álibi forjado.", question: "Quem atendeu ou pediu ligação?", unlocked: false },
+          { phase: "Lote 2 • Fechamento", title: "Luva cirúrgica fora do descarte", text: "Uma luva foi achada na sala de repouso.", narratorContext: "Fora do fluxo normal.", question: "Quem explica a luva ali?", unlocked: false }
+        ],
+        faceoffs: [
+          "Acareação 1 (Plantão): \"Quem cobriu o posto e por que o outro não viu?\"",
+          "Acareação 2 (Ética): \"O prontuário ameaçava mais a diretoria ou um indivíduo?\""
+        ]
       },
       hotel: {
         name: "Hotel Grand Mirante",
@@ -541,7 +750,28 @@
         locations: ["Suíte presidencial", "Bar da piscina", "Corredor de serviço", "Sala de eventos", "Elevador panorâmico", "Hall do concierge"],
         weapons: ["Taça de Champanhe Alterada", "Chave-Mestra Pesada", "Cinto de Cetim"],
         motives: ["Joias desaparecidas da suíte", "Chantagem em fotos antigas", "Divórcio milionário iminente"],
-        intro: "No réveillon fechado da cobertura do Hotel Grand Mirante, os fogos abafam o som da confusão que deixou {victim} sem vida na varanda."
+        intro: "No réveillon fechado da cobertura do Hotel Grand Mirante, os fogos abafam o som da confusão que deixou {victim} sem vida na varanda.",
+        backdrop: "A suíte presidencial tinha acesso restrito. O cofre foi aberto sem arrombamento, e o elevador panorâmico registrou parada extra.",
+        stageNotes: { 0: "Peça nome, convite e relação com Camila.", 1: "Exija área, horário e motivo.", 2: "Cruze cofre e elevador nas 2 acareações.", 3: "20s por pessoa antes do voto.", 4: "Siga 1 → 2 → 3 → 4." },
+        scripts: {
+          0: "Fala do Narrador: \"A cobertura está fechada. Apresentem-se e digam qual era o vínculo com Camila.\"",
+          1: "Fala do Narrador: \"Entre 00h00 e 00h25, onde cada um estava durante os fogos?\"",
+          2: "Fala do Narrador: \"O cofre vazio mudou o jogo. Vamos ao Lote 2.\"",
+          3: "Fala do Narrador: \"20 segundos para apontar o culpado. Votem.\"",
+          4: "Fala do Narrador: \"Revelação do Hotel Grand Mirante em 4 tempos.\""
+        },
+        discoveries: [
+          { phase: "Lote 1 • Antes", title: "Cartão-chave clonado", text: "Um cartão secundário abriu a porta de serviço às 00h03.", narratorContext: "Mostra acesso não padrão.", question: "Quem teve contato com o cartão?", unlocked: false },
+          { phase: "Lote 1 • Na hora", title: "Taça quebrada na varanda", text: "Cacos ficaram fora da bandeja principal.", narratorContext: "Indica luta ou pressa.", question: "Quem esteve na varanda durante os fogos?", unlocked: false },
+          { phase: "Lote 1 • Noite", title: "Estojo vazio no hall", text: "Um estojo de joias foi achado no banco do concierge.", narratorContext: "Pode ser distração.", question: "Quem passou pelo hall após a meia-noite?", unlocked: false },
+          { phase: "Lote 2 • Virada", title: "Parada no andar técnico", text: "O elevador panorâmico parou por 3 minutos.", narratorContext: "Abra 3 min de debate.", question: "Quem desceu pelo andar técnico?", unlocked: false },
+          { phase: "Lote 2 • Contra-prova", title: "Negativo rasgado na lixeira", text: "Restos de foto antiga apareceram na suíte.", narratorContext: "Liga chantagem ao crime.", question: "Quem temia aquelas imagens?", unlocked: false },
+          { phase: "Lote 2 • Fechamento", title: "Rastro de perfume no corredor", text: "Um aroma forte ficou no corredor de serviço.", narratorContext: "Contradiz ausência na área.", question: "Quem circulou por ali?", unlocked: false }
+        ],
+        faceoffs: [
+          "Acareação 1 (Suíte): \"Quem saiu primeiro e por que o outro não cruzou na porta?\"",
+          "Acareação 2 (Cofre): \"As joias eram isca ou motivo real?\""
+        ]
       },
       acampamento: {
         name: "Acampamento Rio Negro",
@@ -551,17 +781,30 @@
         locations: ["Barraca de suprimentos", "Trilha do mirante", "Canoas atracadas", "Clareira da fogueira", "Abrigo de lona", "Borda do brejo"],
         weapons: ["Canivete de Sobrevivência", "Corda de Rapel Rompida", "Cantil com Água Contaminada"],
         motives: ["Acidente antigo abafado na trilha", "Disputa pela posse do terreno", "Descoberta de caça/extração ilegal"],
-        intro: "Sem sinal de celular no meio da mata, a fogueira da madrugada se apaga. Ao nascer do sol, {victim} é encontrado próximo à margem do rio."
+        intro: "Sem sinal de celular no meio da mata, a fogueira da madrugada se apaga. Ao nascer do sol, {victim} é encontrado próximo à margem do rio.",
+        backdrop: "A trilha exige orientação por bússola e rádio VHF. Uma das canoas estava levemente afastada da margem, e o mapa da rota alternativa sumiu.",
+        stageNotes: { 0: "Peça nome, papel na expedição e relação com Lucas.", 1: "Exija ponto, horário e motivo.", 2: "Cruze trilha e canoas nas 2 acareações.", 3: "20s por pessoa antes do voto.", 4: "Siga 1 → 2 → 3 → 4." },
+        scripts: {
+          0: "Fala do Narrador: \"O rio não devolve respostas. Apresentem-se e digam o que os trouxe até Lucas.\"",
+          1: "Fala do Narrador: \"Entre 03h40 e 04h15, em qual ponto do acampamento estavam?\"",
+          2: "Fala do Narrador: \"A margem guarda mais que pegadas. Vamos ao Lote 2.\"",
+          3: "Fala do Narrador: \"20 segundos para apontar o culpado. Votem.\"",
+          4: "Fala do Narrador: \"Revelação do Acampamento Rio Negro em 4 tempos.\""
+        },
+        discoveries: [
+          { phase: "Lote 1 • Antes", title: "Rádio VHF fora de canal", text: "O rádio foi trocado para frequência morta antes das 03h40.", narratorContext: "Impediu contato com o posto.", question: "Quem mexeu no rádio da barraca?", unlocked: false },
+          { phase: "Lote 1 • Na hora", title: "Corda cortada com precisão", text: "A corda do abrigo apresentava corte limpo.", narratorContext: "Não foi desgaste natural.", question: "Quem tinha ferramenta de corte?", unlocked: false },
+          { phase: "Lote 1 • Noite", title: "Cantil trocado na fogueira", text: "Um cantil ficou vazio perto das brasas.", narratorContext: "Pode ser descuido ou armadilha.", question: "Quem pegou água na madrugada?", unlocked: false },
+          { phase: "Lote 2 • Virada", title: "Remo molhado na canoa", text: "Apenas um remo estava úmido na margem.", narratorContext: "Abra 3 min de debate.", question: "Quem saiu sozinho até o brejo?", unlocked: false },
+          { phase: "Lote 2 • Contra-prova", title: "Croqui queimado nas cinzas", text: "Um canto de mapa resistiu ao fogo.", narratorContext: "Liga o crime à rota antiga.", question: "Quem conhecia aquela trilha?", unlocked: false },
+          { phase: "Lote 2 • Fechamento", title: "Pegada dupla na lama", text: "Duas marcas paralelas seguem até o mirante.", narratorContext: "Pode indicar dupla ou retorno.", question: "Quem subiu ao mirante após o apagão?", unlocked: false }
+        ],
+        faceoffs: [
+          "Acareação 1 (Margem): \"Quem foi ao rio e por que a história não bate com a canoa?\"",
+          "Acareação 2 (Mapa): \"O segredo da trilha pesa mais que a posse da terra?\""
+        ]
       }
     };
-
-    const STAGES = [
-      "Prólogo",
-      "Ato I — A Cena do Crime",
-      "Ato II — Contradições",
-      "Ato III — Votação",
-      "Revelação Final"
-    ];
 
     const RELATIONS = [
       "Sócio(a) antigo que rompeu há dois anos após uma auditoria tensa.",
@@ -591,12 +834,12 @@
     ];
 
     const CONCRETE_FACTS = [
-      "O crachá/chave mestra do setor {loc} registrou abertura às {time}.",
+      "O registro de acesso de {loc} marcou passagem às {time}.",
       "Um copo com resíduo foi encontrado sobre a bancada de {loc} fora do lugar habitual.",
-      "O painel elétrico acusou queda de tensão de 38 segundos no meio da janela {window}.",
-      "Um recibo rasgado com iniciais próximas ao setor {loc} foi recolhido na lixeira.",
-      "A câmera/registro de entrada mostra que a porta de {loc} não travou por 6 minutos.",
-      "Um lenço/luva úmida ficou preso na maçaneta próxima a {loc}."
+      "O painel acusou oscilação de energia no meio da janela {window}.",
+      "Um recibo rasgado próximo a {loc} foi recolhido na lixeira.",
+      "A porta de {loc} não travou por 6 minutos segundo o sensor.",
+      "Um item úmido ficou preso na maçaneta próxima a {loc}."
     ];
 
     const ACCOMPLICE_PLANS = [
@@ -634,10 +877,7 @@
       if (!state.roomCode || !state.role) return;
       try {
         localStorage.setItem(SESSION_KEY, JSON.stringify({
-          role: state.role,
-          myId: state.myId,
-          myName: state.myName,
-          roomCode: state.roomCode
+          role: state.role, myId: state.myId, myName: state.myName, roomCode: state.roomCode
         }));
       } catch {}
     }
@@ -653,32 +893,21 @@
         const saved = JSON.parse(raw);
         if (!saved?.roomCode || !saved?.role) return;
         const room = window.cloudLoadRoom ? await window.cloudLoadRoom(saved.roomCode) : null;
-        if (!room) {
-          clearSession();
-          return;
-        }
-        state.role = saved.role;
-        state.myId = saved.myId;
-        state.myName = saved.myName;
-        state.roomCode = saved.roomCode;
-        state.room = room;
+        if (!room) { clearSession(); return; }
+        state.role = saved.role; state.myId = saved.myId; state.myName = saved.myName; state.roomCode = saved.roomCode; state.room = room;
         watchRoom(saved.roomCode);
         render();
       } catch {}
     };
 
-    function notesKey() {
-      return `misterio_v2_notes_${state.roomCode}_${state.myId}`;
-    }
+    function notesKey() { return `misterio_v2_notes_${state.roomCode}_${state.myId}`; }
 
     function loadNotes() {
       const el = $("playerNotes");
       if (!el || !state.roomCode) return;
       try {
         const saved = localStorage.getItem(notesKey()) || "";
-        if (document.activeElement !== el && el.value !== saved) {
-          el.value = saved;
-        }
+        if (document.activeElement !== el && el.value !== saved) el.value = saved;
       } catch {}
     }
 
@@ -693,35 +922,24 @@
 
     function formatTime(sec) {
       const s = Math.max(0, Math.ceil(sec));
-      const m = Math.floor(s / 60);
-      const r = s % 60;
-      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+      return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
     }
 
     function getRemainingSeconds(timer) {
       if (!timer) return 0;
-      if (timer.running && timer.endsAt) {
-        return Math.max(0, (timer.endsAt - Date.now()) / 1000);
-      }
+      if (timer.running && timer.endsAt) return Math.max(0, (timer.endsAt - Date.now()) / 1000);
       return Math.max(0, Number(timer.remainingSec) || 0);
     }
 
     function updateTimerUI() {
-      const room = state.room;
-      const timer = room?.timer;
+      const timer = state.room?.timer;
       const rem = getRemainingSeconds(timer);
       const text = formatTime(rem);
       const urgent = rem > 0 && rem <= 30;
-
       const hostEl = $("hostTimerDisplay");
-      if (hostEl) {
-        hostEl.textContent = text;
-        hostEl.classList.toggle("urgent", urgent);
-      }
+      if (hostEl) { hostEl.textContent = text; hostEl.classList.toggle("urgent", urgent); }
       const toggleBtn = $("btnTimerToggle");
-      if (toggleBtn) {
-        toggleBtn.textContent = timer?.running ? "Pausar" : "Retomar";
-      }
+      if (toggleBtn) toggleBtn.textContent = timer?.running ? "Pausar" : "Retomar";
       const playerEl = $("playerTimerDisplay");
       if (playerEl) {
         const show = rem > 0 || timer?.running;
@@ -732,8 +950,7 @@
     }
 
     function ensureTimerLoop() {
-      if (state.timerInterval) return;
-      state.timerInterval = setInterval(updateTimerUI, 500);
+      if (!state.timerInterval) state.timerInterval = setInterval(updateTimerUI, 500);
     }
 
     function setTimer(seconds) {
@@ -746,8 +963,7 @@
       if (!state.room || state.role !== "host") return;
       const timer = state.room.timer || { running: false, remainingSec: 0 };
       if (timer.running) {
-        const rem = Math.ceil(getRemainingSeconds(timer));
-        state.room.timer = { running: false, endsAt: null, remainingSec: rem };
+        state.room.timer = { running: false, endsAt: null, remainingSec: Math.ceil(getRemainingSeconds(timer)) };
       } else {
         const rem = Math.max(0, Math.ceil(Number(timer.remainingSec) || 0));
         if (rem <= 0) return;
@@ -768,10 +984,7 @@
         .join("");
     }
 
-    function pickRandom(arr) {
-      return arr[Math.floor(Math.random() * arr.length)];
-    }
-
+    function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
     function shuffle(arr) {
       const copy = [...arr];
       for (let i = copy.length - 1; i > 0; i--) {
@@ -784,21 +997,14 @@
     async function saveRoom(room) {
       state.room = room;
       render();
-      try {
-        if (window.cloudSaveRoom) await window.cloudSaveRoom(room);
-      } catch (err) {
-        console.error(err);
-        alert("Erro ao salvar no Firebase: verifique as Regras do Realtime Database.");
-      }
+      try { if (window.cloudSaveRoom) await window.cloudSaveRoom(room); }
+      catch (err) { console.error(err); alert("Erro ao salvar no Firebase."); }
     }
 
     function watchRoom(code) {
       if (state.unwatch) state.unwatch();
       if (window.cloudWatchRoom) {
-        state.unwatch = window.cloudWatchRoom(code, (room) => {
-          state.room = room;
-          render();
-        });
+        state.unwatch = window.cloudWatchRoom(code, (room) => { state.room = room; render(); });
       }
     }
 
@@ -806,24 +1012,12 @@
       const hostName = ($("hostName").value || "Narrador").trim();
       const code = Math.random().toString(36).substring(2, 7).toUpperCase();
       const room = {
-        code,
-        hostId: state.myId,
-        hostName,
-        themeKey: "blackwood",
-        killerCount: 1,
-        status: "lobby",
-        stageIndex: 0,
-        players: [],
-        caseData: null,
-        votes: {},
-        accompliceChat: [],
-        spokenIds: [],
-        revealStep: 0,
+        code, hostId: state.myId, hostName, themeKey: "blackwood", killerCount: 1,
+        status: "lobby", stageIndex: 0, players: [], caseData: null, votes: {},
+        accompliceChat: [], spokenIds: [], revealStep: 0,
         timer: { running: false, endsAt: null, remainingSec: 0 }
       };
-      state.role = "host";
-      state.myName = hostName;
-      state.roomCode = code;
+      state.role = "host"; state.myName = hostName; state.roomCode = code;
       saveSession();
       await saveRoom(room);
       watchRoom(code);
@@ -834,18 +1028,12 @@
       const code = ($("joinCode").value || "").trim().toUpperCase();
       if (!name || !code) return alert("Preencha seu nome e o código da sala.");
       const room = window.cloudLoadRoom ? await window.cloudLoadRoom(code) : null;
-      if (!room) return alert("Sala não encontrada. Confira o código com o Narrador.");
+      if (!room) return alert("Sala não encontrada.");
       room.players = room.players || [];
       const existing = room.players.find(p => p.id === state.myId || p.name.toLowerCase() === name.toLowerCase());
-      if (!existing) {
-        room.players.push({ id: state.myId, name });
-      } else {
-        existing.name = name;
-        state.myId = existing.id;
-      }
-      state.role = "player";
-      state.myName = name;
-      state.roomCode = code;
+      if (!existing) room.players.push({ id: state.myId, name });
+      else { existing.name = name; state.myId = existing.id; }
+      state.role = "player"; state.myName = name; state.roomCode = code;
       saveSession();
       await saveRoom(room);
       watchRoom(code);
@@ -853,68 +1041,9 @@
 
     function leaveRoom() {
       if (state.unwatch) state.unwatch();
-      state.unwatch = null;
-      state.role = null;
-      state.roomCode = "";
-      state.room = null;
+      state.unwatch = null; state.role = null; state.roomCode = ""; state.room = null;
       clearSession();
       render();
-    }
-
-    function buildDiscoveries(theme, weapon, motive, players) {
-      const loc0 = theme.locations[0];
-      const loc1 = theme.locations[1];
-      const loc2 = theme.locations[2];
-      const loc3 = theme.locations[3];
-      const names = players.map(p => p.name).join(", ");
-
-      return [
-        {
-          id: "d1",
-          phase: "Fato 1 • Antes",
-          title: "Registro de acesso e movimentação",
-          text: `Às 23h48, o acesso de ${loc0} foi destrancado por dentro. Na mesa lateral havia um copo com resíduo e o aviso de que ${theme.victimSecret}`,
-          hook: `Pergunte em voz alta para ${names}: quem tinha motivo para consultar o registro de ${loc0} antes do incidente?`,
-          unlocked: false
-        },
-        {
-          id: "d2",
-          phase: "Fato 2 • Na hora",
-          title: "Vestígio físico na cena",
-          text: `A perícia recolheu indícios compatíveis com ${weapon} na janela ${theme.timeWindow}. Um fio de tecido idêntico ao de um item de ${loc1} ficou preso no batente.`,
-          hook: `Peça para cada um confirmar onde estava exatamente durante ${theme.timeWindow} — sem citar o que os outros disseram.`,
-          unlocked: false
-        },
-        {
-          id: "d3",
-          phase: "Fato 3 • Depois",
-          title: "Objeto deslocado e lacuna de tempo",
-          text: `Um objeto fora do lugar foi encontrado em ${loc2} com um atraso de 12 minutos em relação ao relógio do setor. O rastro documental aponta para "${motive}".`,
-          hook: `Abra o debate: esse objeto em ${loc2} prova culpa de alguém ou foi movido por acidente/medo?`,
-          unlocked: false
-        },
-        {
-          id: "d4",
-          phase: "Fato 4 • Confronto final",
-          title: "Contradição de horários na planta",
-          text: `Dois setores vizinhos (${loc1} e ${loc3}) registraram movimentação quase simultânea, impossível de cobrir sozinho sem atalho ou combinação prévia.`,
-          hook: `Encerre o debate pedindo o último argumento antes da votação secreta.`,
-          unlocked: false
-        }
-      ];
-    }
-
-    function buildFrictionPoints(theme, dossiers, players) {
-      const points = [];
-      for (let i = 0; i < players.length; i++) {
-        const a = players[i];
-        const b = players[(i + 1) % players.length];
-        const dA = dossiers[a.id];
-        const dB = dossiers[b.id];
-        points.push(`Horário/Setor: ${a.name} (${dA.location}, ${dA.exactTime}) vs. ${b.name} (${dB.location}, ${dB.exactTime}) — checar se há sobreposição na janela ${theme.timeWindow}.`);
-        if (points.length >= 3) break;
-      }
-      return points;
     }
 
     function startGame() {
@@ -939,62 +1068,51 @@
       const dossiers = {};
       players.forEach((p, idx) => {
         const isKiller = killerIds.has(p.id);
-        const partners = players
-          .filter(other => killerIds.has(other.id) && other.id !== p.id)
-          .map(other => other.name);
-
+        const partners = players.filter(o => killerIds.has(o.id) && o.id !== p.id).map(o => o.name);
         const location = locationsPool[idx % locationsPool.length];
         const exactTime = `${String((23 + (idx % 3)) % 24).padStart(2, "0")}:${String((idx * 7 + 5) % 60).padStart(2, "0")}`;
-        const factA = CONCRETE_FACTS[idx % CONCRETE_FACTS.length]
-          .replace("{loc}", location)
-          .replace("{time}", exactTime)
-          .replace("{window}", theme.timeWindow);
-        const factB = CONCRETE_FACTS[(idx + 2) % CONCRETE_FACTS.length]
-          .replace("{loc}", locationsPool[(idx + 1) % locationsPool.length])
-          .replace("{time}", `${String((23 + ((idx + 1) % 3)) % 24).padStart(2, "0")}:14`)
-          .replace("{window}", theme.timeWindow);
+        const factA = CONCRETE_FACTS[idx % CONCRETE_FACTS.length].replace("{loc}", location).replace("{time}", exactTime).replace("{window}", theme.timeWindow);
+        const factB = CONCRETE_FACTS[(idx + 2) % CONCRETE_FACTS.length].replace("{loc}", locationsPool[(idx + 1) % locationsPool.length]).replace("{time}", `${String((23 + ((idx + 1) % 3)) % 24).padStart(2, "0")}:14`).replace("{window}", theme.timeWindow);
 
         dossiers[p.id] = {
           role: isKiller ? "ASSASSINO" : "INOCENTE",
           partners,
           accomplicePlan: isKiller && partners.length > 0 ? accomplicePlan : null,
           accompliceDivergence: isKiller && partners.length > 0 ? DIVERGENCES[idx % DIVERGENCES.length] : null,
-          location,
-          exactTime,
+          location, exactTime,
           whyThere: whyPool[idx % whyPool.length],
           relation: relationsPool[idx % relationsPool.length],
           eventSecret: eventsPool[idx % eventsPool.length],
           clues: {
             0: [`Registro objetivo: ${factA}`],
             1: [`Evidência física: ${factB}`],
-            2: [`Documento/contexto: o caso envolve "${motive.toLowerCase()}" — discuta com a mesa sem assumir quem mentiu.`],
-            3: ["Votação aberta: cruze horários, objetos e versões antes de registrar seu voto."],
-            4: ["Acompanhe a revelação em 4 tempos conduzida pelo Narrador."]
+            2: [`Contexto do caso: o rastro envolve "${motive.toLowerCase()}" — discuta com a mesa.`],
+            3: ["Votação aberta: cruze horários, objetos e versões antes de votar."],
+            4: ["Acompanhe a revelação em 4 tempos do Narrador."]
           }
         };
       });
 
-      const discoveries = buildDiscoveries(theme, weapon, motive, players);
-      const contradictions = buildFrictionPoints(theme, dossiers, players);
+      const discoveries = (theme.discoveries || []).map(d => ({ ...d, unlocked: false }));
+      const contradictions = [];
+      for (let i = 0; i < players.length; i++) {
+        const a = players[i], b = players[(i + 1) % players.length];
+        const dA = dossiers[a.id], dB = dossiers[b.id];
+        contradictions.push(`${a.name} (${dA.location}, ${dA.exactTime}) × ${b.name} (${dB.location}, ${dB.exactTime}) — checar sobreposição na janela ${theme.timeWindow}.`);
+        if (contradictions.length >= 3) break;
+      }
 
       room.caseData = { theme, weapon, motive, killerIds: [...killerIds], dossiers, discoveries, contradictions };
-      room.status = "playing";
-      room.stageIndex = 0;
-      room.votes = {};
-      room.accompliceChat = [];
-      room.spokenIds = [];
-      room.revealStep = 0;
-      room.timer = { running: false, endsAt: null, remainingSec: 0 };
+      room.status = "playing"; room.stageIndex = 0; room.votes = {}; room.accompliceChat = [];
+      room.spokenIds = []; room.revealStep = 0; room.timer = { running: false, endsAt: null, remainingSec: 0 };
       saveRoom(room);
     }
 
     function toggleDiscoveries(idx) {
-      const room = state.room;
-      if (!room || state.role !== "host") return;
-      const d = room.caseData?.discoveries?.[idx];
-      if (!d) return;
+      const d = state.room?.caseData?.discoveries?.[idx];
+      if (!d || state.role !== "host") return;
       d.unlocked = !d.unlocked;
-      saveRoom(room);
+      saveRoom(state.room);
     }
     window.toggleDiscoveries = toggleDiscoveries;
 
@@ -1002,11 +1120,9 @@
       const room = state.room;
       if (!room || state.role !== "host") return;
       room.spokenIds = room.spokenIds || [];
-      if (room.spokenIds.includes(playerId)) {
-        room.spokenIds = room.spokenIds.filter(id => id !== playerId);
-      } else {
-        room.spokenIds.push(playerId);
-      }
+      room.spokenIds = room.spokenIds.includes(playerId)
+        ? room.spokenIds.filter(id => id !== playerId)
+        : [...room.spokenIds, playerId];
       saveRoom(room);
     }
     window.toggleSpoken = toggleSpoken;
@@ -1019,14 +1135,13 @@
 
     function sendAccompliceMessage() {
       const room = state.room;
-      const input = $("accompliceInput");
-      const text = (input.value || "").trim();
+      const text = ($("accompliceInput").value || "").trim();
       if (!room || !text) return;
       const d = room.caseData?.dossiers?.[state.myId];
       if (d?.role !== "ASSASSINO") return;
       room.accompliceChat = room.accompliceChat || [];
       room.accompliceChat.push({ sender: state.myName, text, at: Date.now() });
-      input.value = "";
+      $("accompliceInput").value = "";
       saveRoom(room);
     }
 
@@ -1034,24 +1149,17 @@
       const { theme, weapon, motive, killerIds, discoveries } = room.caseData;
       const players = room.players || [];
       const killers = players.filter(p => killerIds.includes(p.id)).map(p => p.name);
-      const names = players.map(p => p.name);
       const stage = room.stageIndex;
+      const intro = (theme.intro || "").replace("{victim}", theme.victim);
 
-      if (stage === 0) {
-        return `${theme.intro.replace("{victim}", theme.victim)}\n\nJanela crítica: ${theme.timeWindow}.\n\nFala do Narrador: "Boa noite a todos. Antes de abrir a investigação, cada um vai se apresentar em uma frase e dizer qual é o seu vínculo com ${theme.victim}."`;
-      }
-      if (stage === 1) {
-        return `Fala do Narrador: "A perícia inicial aponta indícios ligados a ${weapon}. Libere o Fato 1 e, um por um, digam onde estavam, em que horário e o que foram fazer lá."`;
-      }
-      if (stage === 2) {
-        return `Fala do Narrador: "Com os fatos liberados na mesa, as versões começam a pesar. Abram o debate confrontando horários, objetos e motivos — sem depender de achismo."`;
-      }
-      if (stage === 3) {
-        return `Fala do Narrador: "Encerramos o interrogatório. Cada jogador deve registrar seu voto secreto no celular em quem considera o culpado principal."`;
-      }
+      if (stage === 0) return `${intro}\n\nJanela crítica: ${theme.timeWindow}.\n\n${theme.scripts?.[0] || ""}`;
+      if (stage === 1) return `${theme.scripts?.[1] || ""}`;
+      if (stage === 2) return `${theme.scripts?.[2] || ""}`;
+      if (stage === 3) return `${theme.scripts?.[3] || ""}`;
+
       const step = room.revealStep || 0;
-      if (step === 0) return "Revelação Final: use os botões 1 → 2 → 3 → 4 para conduzir o encerramento em voz alta.";
-      if (step === 1) return `1/4 — Descoberta central: ${discoveries?.[0]?.text || ""}`;
+      if (step === 0) return `${theme.scripts?.[4] || ""} Clique em 1 → 2 → 3 → 4.`;
+      if (step === 1) return `1/4 — Descoberta central: ${discoveries?.[0]?.text || ""} (${discoveries?.[0]?.narratorContext || ""})`;
       if (step === 2) return `2/4 — Arma e motivo: ${weapon} • ${motive}.`;
       if (step === 3) return `3/4 — Culpado(s): ${killers.join(" e ")}.`;
       const votes = room.votes || {};
@@ -1063,57 +1171,21 @@
       return `4/4 — Placar da mesa:\n${lines.join("\n")}`;
     }
 
-    function buildStagePrompts(room) {
-      const players = room.players || [];
-      const victim = room.caseData.theme.victim;
-      const stage = room.stageIndex;
-
-      if (stage === 0) {
-        return players.map(p => `<strong>Apresentação — ${p.name}:</strong> "Quem é você e qual é a sua relação anterior com ${victim}?"`);
-      }
-      if (stage === 1) {
-        return players.map(p => {
-          const d = room.caseData.dossiers[p.id] || {};
-          return `<strong>Local & Hora — ${p.name}:</strong> "Onde você estava, por volta de que horas e o que justificava sua presença em ${d.location || "aquele setor"}?"`;
-        });
-      }
-      if (stage === 2) {
-        const list = [];
-        for (let i = 0; i < players.length; i += 2) {
-          const a = players[i];
-          const b = players[i + 1];
-          if (b) {
-            list.push(`<strong>Confronto de mesa — ${a.name} e ${b.name}:</strong> "Os dois relatos tocam na mesma janela de tempo. Qual detalhe vocês defendem e qual vocês acham que não fecha?"`);
-          } else {
-            list.push(`<strong>Fechamento individual — ${a.name}:</strong> "Qual fato concreto da cena você acha que mais pesa contra ou a favor da mesa?"`);
-          }
-        }
-        return list;
-      }
-      if (stage === 3) {
-        return [`<strong>Votação:</strong> "Confirme se todos enviaram o voto antes de avançar para a Revelação Final."`];
-      }
-      return [`<strong>Encerramento:</strong> "Conduza os 4 tempos da revelação e comente as viradas do debate."`];
-    }
-
     function render() {
       const room = state.room;
       $("screenHome").classList.toggle("hidden", !!room);
       $("screenLobby").classList.toggle("hidden", !room || room.status !== "lobby");
       $("screenHost").classList.toggle("hidden", !room || room.status !== "playing" || state.role !== "host");
       $("screenPlayer").classList.toggle("hidden", !room || room.status !== "playing" || state.role !== "player");
-
       if (!room) return;
+
       ensureTimerLoop();
       updateTimerUI();
-
       const players = room.players || [];
 
       if (room.status === "lobby") {
         $("lobbyCode").textContent = room.code;
-        $("lobbyRoleNote").textContent = state.role === "host"
-          ? `Você é o Narrador (${room.hostName}).`
-          : `Você entrou como ${state.myName}.`;
+        $("lobbyRoleNote").textContent = state.role === "host" ? `Narrador: ${room.hostName}` : `Jogador: ${state.myName}`;
         $("hostSettings").classList.toggle("hidden", state.role !== "host");
         $("btnStart").classList.toggle("hidden", state.role !== "host");
         $("waitNote").classList.toggle("hidden", state.role === "host" && players.length >= 3);
@@ -1127,14 +1199,30 @@
       }
 
       if (state.role === "host") {
+        const theme = room.caseData.theme;
         const votes = room.votes || {};
-        const totalVotes = players.filter(p => !!votes[p.id]).length;
-        $("hostVoteCount").textContent = `${totalVotes}/${players.length}`;
-        $("hostThemeTitle").textContent = room.caseData.theme.name;
+        $("hostVoteCount").textContent = `${players.filter(p => !!votes[p.id]).length}/${players.length}`;
+        $("hostThemeTitle").textContent = theme.name;
         $("hostStageLabel").textContent = STAGES[room.stageIndex];
         $("hostRoomCode").textContent = room.code;
+        $("hostBackdrop").textContent = theme.backdrop || "";
+        $("hostStageNote").textContent = `Orientação: ${theme.stageNotes?.[room.stageIndex] || ""}`;
+
+        $("hostClockTable").innerHTML = `<table><thead><tr><th>Bloco</th><th>Tempo</th><th>Foco</th></tr></thead><tbody>${
+          TABLE_CLOCK.map(([b, t, f]) => `<tr><td><strong>${b}</strong></td><td>${t}</td><td class="muted">${f}</td></tr>`).join("")
+        }</tbody></table>`;
+
         $("hostScript").textContent = buildHostScript(room);
-        $("hostStagePrompts").innerHTML = buildStagePrompts(room).map(x => `<div class="cue-card">${x}</div>`).join("");
+        const prompts = players.map(p => {
+          const d = room.caseData.dossiers[p.id] || {};
+          if (room.stageIndex === 0) return `<strong>${p.name}:</strong> "Quem é você e qual é o seu vínculo com ${theme.victim}?"`;
+          if (room.stageIndex === 1) return `<strong>${p.name}:</strong> "Onde estava em ${d.location || "seu setor"}, por volta de ${d.exactTime || "que horas"} e por quê?"`;
+          return `<strong>${p.name}:</strong> "Qual fato concreto da cena você cobra agora?"`;
+        });
+        $("hostStagePrompts").innerHTML = prompts.map(x => `<div class="cue-card">${x}</div>`).join("");
+        $("hostFaceoffs").innerHTML = room.stageIndex === 2
+          ? (theme.faceoffs || []).map(f => `<div class="cue-card">${f}</div>`).join("")
+          : "";
         $("revealControls").classList.toggle("hidden", room.stageIndex !== 4);
 
         const discoveries = room.caseData.discoveries || [];
@@ -1145,17 +1233,18 @@
               <button class="secondary" style="padding:5px 10px;" onclick="toggleDiscoveries(${i})">${d.unlocked ? "Ocultar" : "Liberar"}</button>
             </div>
             <div class="muted" style="margin-top:6px;">${d.text}</div>
-            <div class="muted" style="margin-top:4px;"><em>Roteiro: ${d.hook}</em></div>
+            <div class="muted" style="margin-top:4px;"><strong>Explicação do Narrador:</strong> ${d.narratorContext}</div>
+            <div class="muted" style="margin-top:4px;"><strong>Como cobrar:</strong> ${d.question}</div>
           </div>
         `).join("");
 
         const killers = players.filter(p => room.caseData.killerIds.includes(p.id)).map(p => p.name);
         $("hostTruth").innerHTML = `
-          <p><strong>Vítima:</strong> ${room.caseData.theme.victim}</p>
+          <p><strong>Vítima:</strong> ${theme.victim}</p>
           <p><strong>Assassino(s):</strong> ${killers.join(", ")}</p>
           <p><strong>Arma:</strong> ${room.caseData.weapon}</p>
           <p><strong>Motivo:</strong> ${room.caseData.motive}</p>
-          <p><strong>Segredo da vítima:</strong> ${room.caseData.theme.victimSecret}</p>
+          <p><strong>Segredo da vítima:</strong> ${theme.victimSecret}</p>
         `;
         $("hostContradictions").innerHTML = (room.caseData.contradictions || []).map(c => `<li>${c}</li>`).join("");
 
@@ -1167,23 +1256,15 @@
           const isKiller = roleLabel === "ASSASSINO";
           const votedName = players.find(x => x.id === votes[p.id])?.name || "—";
           const hasSpoken = spoken.includes(p.id);
-          const locationText = d.location || d.alibi || "Local não informado";
-          const timeText = d.exactTime || "Horário não informado";
-          const relationText = d.relation || "Relação anterior não detalhada";
-          const secretText = d.eventSecret || d.secret || "nenhum detalhe extra registrado";
-
           return `
             <div class="card" style="margin:0;background:var(--panel-2);">
               <div class="row" style="justify-content:space-between;">
-                <div class="row">
-                  <strong>${p.name}</strong>
-                  ${hasSpoken ? `<span class="spoken-tag">Já falou</span>` : ""}
-                </div>
+                <div class="row"><strong>${p.name}</strong>${hasSpoken ? `<span class="spoken-tag">Já falou</span>` : ""}</div>
                 <span class="pill ${isKiller ? "killer" : "innocent"}">${roleLabel}</span>
               </div>
-              <div class="muted" style="margin-top:6px;"><strong>Local/Hora:</strong> ${locationText} (${timeText})</div>
-              <div class="muted" style="margin-top:4px;"><strong>Relação:</strong> ${relationText}</div>
-              <div class="muted" style="margin-top:4px;"><strong>Segredo/Ação:</strong> ${secretText}</div>
+              <div class="muted" style="margin-top:6px;"><strong>Local/Hora:</strong> ${d.location || "—"} (${d.exactTime || "—"})</div>
+              <div class="muted" style="margin-top:4px;"><strong>Relação:</strong> ${d.relation || "—"}</div>
+              <div class="muted" style="margin-top:4px;"><strong>Segredo/Ação:</strong> ${d.eventSecret || "—"}</div>
               <div class="muted" style="margin-top:6px;"><strong>Voto:</strong> ${votedName}</div>
               <button class="secondary" style="margin-top:8px;padding:6px 10px;" onclick="toggleSpoken('${p.id}')">${hasSpoken ? "Desmarcar fala" : "Marcar que falou"}</button>
             </div>
@@ -1201,17 +1282,11 @@
       $("playerRolePill").textContent = d.role;
       $("playerRolePill").className = "pill " + (isKiller ? "killer" : "innocent");
 
-      const locationText = d.location || d.alibi || "Local não informado";
-      const timeText = d.exactTime || "Horário não informado";
-      const whyText = d.whyThere || "estava por perto sem justificativa clara";
-      const relationText = d.relation || "Relação anterior não detalhada";
-      const secretText = d.eventSecret || d.secret || "nenhum detalhe extra registrado";
-
       $("playerDossier").innerHTML = `
-        <div class="dossier-item"><div class="lbl">Onde estava & hora</div>${locationText} • por volta das <strong>${timeText}</strong></div>
-        <div class="dossier-item"><div class="lbl">Por que estava ali</div>Você ${whyText}.</div>
-        <div class="dossier-item"><div class="lbl">Relação anterior</div>${relationText}</div>
-        <div class="dossier-item"><div class="lbl">Acontecimento / Segredo</div>Você ${secretText}.</div>
+        <div class="dossier-item"><div class="lbl">Onde estava & hora</div>${d.location || "—"} • por volta das <strong>${d.exactTime || "—"}</strong></div>
+        <div class="dossier-item"><div class="lbl">Por que estava ali</div>Você ${d.whyThere || "estava por perto"}.</div>
+        <div class="dossier-item"><div class="lbl">Relação anterior</div>${d.relation || "—"}</div>
+        <div class="dossier-item"><div class="lbl">Acontecimento / Segredo</div>Você ${d.eventSecret || "sem registro extra"}.</div>
       `;
 
       const showAccomplice = isKiller && d.partners && d.partners.length > 0;
@@ -1232,9 +1307,7 @@
         : `<div class="muted">Nenhuma descoberta liberada ainda.</div>`;
 
       const clues = [];
-      for (let i = 0; i <= room.stageIndex; i++) {
-        (d.clues?.[i] || []).forEach(c => clues.push(c));
-      }
+      for (let i = 0; i <= room.stageIndex; i++) (d.clues?.[i] || []).forEach(c => clues.push(c));
       $("playerClues").innerHTML = clues.map(c => `<li>${c}</li>`).join("");
 
       loadNotes();
@@ -1244,25 +1317,14 @@
         const others = players.filter(p => p.id !== state.myId);
         $("voteSelect").innerHTML = others.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
         const myVote = (room.votes || {})[state.myId];
-        $("voteStatus").textContent = myVote
-          ? `Voto registrado em: ${players.find(p => p.id === myVote)?.name || "—"}`
-          : "Você ainda não votou.";
+        $("voteStatus").textContent = myVote ? `Voto registrado em: ${players.find(p => p.id === myVote)?.name || "—"}` : "Você ainda não votou.";
       }
     }
 
     initThemes();
     prefillFromQuery();
-    $("btnCopyCode").onclick = () => {
-      if (!state.roomCode) return;
-      navigator.clipboard?.writeText(state.roomCode);
-      alert("Código copiado: " + state.roomCode);
-    };
-    $("btnCopyLink").onclick = () => {
-      if (!state.roomCode) return;
-      const url = `${window.location.origin}${window.location.pathname}?room=${state.roomCode}`;
-      navigator.clipboard?.writeText(url);
-      alert("Link copiado!");
-    };
+    $("btnCopyCode").onclick = () => { if (state.roomCode) { navigator.clipboard?.writeText(state.roomCode); alert("Código copiado: " + state.roomCode); } };
+    $("btnCopyLink").onclick = () => { if (state.roomCode) { navigator.clipboard?.writeText(`${window.location.origin}${window.location.pathname}?room=${state.roomCode}`); alert("Link copiado!"); } };
     $("btnCreate").onclick = createRoom;
     $("btnJoin").onclick = joinRoom;
     $("btnLeave").onclick = leaveRoom;
@@ -1274,38 +1336,16 @@
     $("btnRevStep3").onclick = () => setRevealStep(3);
     $("btnRevStep4").onclick = () => setRevealStep(4);
     $("btnSendAccomplice").onclick = sendAccompliceMessage;
-    $("accompliceInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") sendAccompliceMessage();
-    });
+    $("accompliceInput").addEventListener("keydown", (e) => { if (e.key === "Enter") sendAccompliceMessage(); });
     $("btnTimer3m").onclick = () => setTimer(180);
     $("btnTimer1m").onclick = () => setTimer(60);
     $("btnTimerToggle").onclick = toggleTimer;
     $("btnTimerReset").onclick = resetTimer;
     $("playerNotes").addEventListener("input", saveNotes);
-    $("themeSelect").onchange = (e) => {
-      if (state.room && state.role === "host") {
-        state.room.themeKey = e.target.value;
-        saveRoom(state.room);
-      }
-    };
-    $("killerCountSelect").onchange = (e) => {
-      if (state.room && state.role === "host") {
-        state.room.killerCount = Number(e.target.value);
-        saveRoom(state.room);
-      }
-    };
-    $("btnPrevStage").onclick = () => {
-      if (state.room && state.room.stageIndex > 0) {
-        state.room.stageIndex--;
-        saveRoom(state.room);
-      }
-    };
-    $("btnNextStage").onclick = () => {
-      if (state.room && state.room.stageIndex < STAGES.length - 1) {
-        state.room.stageIndex++;
-        saveRoom(state.room);
-      }
-    };
+    $("themeSelect").onchange = (e) => { if (state.room && state.role === "host") { state.room.themeKey = e.target.value; saveRoom(state.room); } };
+    $("killerCountSelect").onchange = (e) => { if (state.room && state.role === "host") { state.room.killerCount = Number(e.target.value); saveRoom(state.room); } };
+    $("btnPrevStage").onclick = () => { if (state.room && state.room.stageIndex > 0) { state.room.stageIndex--; saveRoom(state.room); } };
+    $("btnNextStage").onclick = () => { if (state.room && state.room.stageIndex < STAGES.length - 1) { state.room.stageIndex++; saveRoom(state.room); } };
     $("btnVote").onclick = () => {
       if (!state.room) return;
       state.room.votes = state.room.votes || {};
